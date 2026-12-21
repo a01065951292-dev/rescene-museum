@@ -1669,7 +1669,9 @@ const MULTI=(()=>{
   r.lastG=g;
   const sit=!!p.s;r.sit=sit;
   if(sit&&r.gesture){r.gesture='';r.gestureTime=0}
-  const pm=presence.get(p.i);if(pm&&(pm.room!==r.room||pm.name!==r.name)){pm.room=r.room;pm.name=r.name;listDirty=true}
+  const pm=presence.get(p.i);
+  if(!pm){presence.set(p.i,{name:r.name,room:r.room});listDirty=true;ui()}
+  else if(pm.room!==r.room||pm.name!==r.name){pm.room=r.room;pm.name=r.name;listDirty=true}
  }
  function poseRemote(st,dt){
   st.gestureTime+=dt;
@@ -1777,7 +1779,7 @@ const MULTI=(()=>{
   listDirty=true;refreshList();toast('닉네임을 「'+v+'」로 바꿨어요.')
  });
  function wake(){
-  if(!started)return;lastSend=0;lastState='';
+  if(!started)return;lastSend=0;lastState='';if(joined)track();
   if(!connected){if(retryTimer){clearTimeout(retryTimer);retryTimer=0}retry=0;connect()}
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
