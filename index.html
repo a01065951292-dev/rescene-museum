@@ -1657,7 +1657,7 @@ function renderArchive(){
   ${e.caption?`<p>${escHtml(e.caption)}</p>`:''}
   <small>${escHtml(e.src)} · <a href="${e.srcUrl}" target="_blank" rel="noopener noreferrer">원본 게시물 보기 ↗</a></small>
   <div class="arcnav"><button type="button" class="pill" data-arc="-1">‹ 이전</button><span>${arcPos+1} / ${arcList.length}</span><button type="button" class="pill" data-arc="1">다음 ›</button></div>
-  <hr><small>4관 포토 아카이브 · 공식 사진 ${ARCHIVE.length}장 중 · 키보드 ← → 로 넘기기</small></div></div>`);
+  <hr><small>4관 포토 아카이브 · 공식 사진 ${ARCHIVE.length}장 중 · 키보드 ← → 로 넘기기 · 멤버 태그는 공식 게시물 해시태그 기준</small></div></div>`);
  const im=$('still'); im.src=e.full; fitStill();
  const n=arcList.length;
  if(n>1)[1,-1].forEach(d=>{const j=arcList[(arcPos+d+n)%n];if(j!==arcView){const pre=new Image();pre.src=ARCHIVE[j].full}})
