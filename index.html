@@ -496,7 +496,12 @@ const bookKey='rescene_1000days_guestbook_v1',visitKey='rescene_1000days_visits_
 function read(key,fallback){try{let v=JSON.parse(localStorage.getItem(key));if(Array.isArray(v))return v}catch{}return fallback}
 function save(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
 const seen=new Set(read(visitKey,[]).filter(k=>works.some(w=>w.key===k)));
-let notes=read(bookKey,[['천 일의 향기를 오래 기억할게요. 리센느 축하해요 💜','예시'],['리마인과 함께할 다음 장면도 기대돼요!','예시']]).filter(n=>Array.isArray(n)&&typeof n[0]==='string');
+function gbNorm(n){
+ if(Array.isArray(n))return typeof n[0]==='string'?{nickname:'리마인',message:n[0],date:String(n[1]||'')}:null;
+ if(n&&typeof n==='object'&&typeof n.message==='string')return {nickname:String(n.nickname||'리마인'),message:n.message,date:String(n.date||'')};
+ return null
+}
+let notes=read(bookKey,[]).map(gbNorm).filter(Boolean);
 let modal=false,previous,toastTimer,started=false,hiddenUI=false,room=0;
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2650)}
 function progress(){const n=Math.round(seen.size*100/works.length);$('pct').textContent=n+'%';$('dial').style.setProperty('--pct',n+'%')}
@@ -518,7 +523,7 @@ function help(){
  <p>모바일 · 왼쪽 조이스틱으로 이동하고 다른 손가락으로 화면을 밀어 둘러보세요. 벤치 가까이에서 앉을 수 있습니다. 포토존에서 화면을 숨긴 뒤 화면을 두 번 누르면 돌아옵니다.</p>
  <p>소리는 기본으로 꺼져 있습니다. 소리 버튼을 누르면 잔잔한 피아노 배경음악(CC0)이 흐르고 다시 누르면 멈춥니다. 공식 유튜브 버튼은 새 탭에서 열리며 인터넷 연결이 필요합니다.</p>
  <button class="pill" data-catalog>전체 작품과 관람 기록 ${linkIcon}</button>
- <hr><small>비공식 팬메이드 · 비영리 전시입니다. 앨범 커버·포스터·공식 사진의 권리는 각 권리자(THE MUZE ENTERTAINMENT · 쿠팡플레이 · RESCENE)에게 있으며, 권리자 요청 시 해당 자료를 삭제합니다. 정보 기준 2026.12. 앨범 커버는 Apple Music 공식 아트워크, 포스터와 사진은 더뮤즈엔터테인먼트·쿠팡플레이·RESCENE 공식 채널 공개 자료입니다. 개인정보를 수집하지 않습니다. 방명록과 관람 기록은 현재 브라우저의 localStorage에만 보관하며, 브라우저 설정에 따라 저장되지 않을 수 있습니다.<br>배경음악 · 'First Light Particles' — Yoiyami (CC0 1.0 Public Domain, OpenGameArt.org)</small></div>`)
+ <hr><small>비공식 팬메이드 · 비영리 전시입니다. 앨범 커버·포스터·공식 사진의 권리는 각 권리자(THE MUZE ENTERTAINMENT · 쿠팡플레이 · RESCENE)에게 있으며, 권리자 요청 시 해당 자료를 삭제합니다. 정보 기준 2026.12. 앨범 커버는 Apple Music 공식 아트워크, 포스터와 사진은 더뮤즈엔터테인먼트·쿠팡플레이·RESCENE 공식 채널 공개 자료입니다. 개인정보를 수집하지 않습니다. 방명록은 모든 방문자가 함께 보는 공개 게시판에 저장되고, 관람 기록은 현재 브라우저의 localStorage에만 보관합니다.<br>배경음악 · 'First Light Particles' — Yoiyami (CC0 1.0 Public Domain, OpenGameArt.org)</small></div>`)
 }
 function catalog(){
  show(`<div class="pad"><div class="kicker">VISITOR RECORD　 /　 ${$('pct').textContent}</div><h2>관람 기록</h2>
@@ -553,13 +558,74 @@ function photoVisit(p){
  <hr>${back}</div></div>`);
  $('still').src=im.src
 }
+const GB_URL='https://ivfrdmxflxsgaagwsfyo.supabase.co/rest/v1/museum_guestbook',GB_KEY='sb_publishable_henbel4TkcZv2CQwPrS4Ag_JnIy8r7w',GB_SELECT='select=id,nickname,message,created_at&order=created_at.desc&limit=100';
+let gbRows=null,gbOnline=false,gbBusy=false,gbSeq=0;
+function gbHeaders(extra){return Object.assign({apikey:GB_KEY,Authorization:'Bearer '+GB_KEY},extra||{})}
+function gbNick(){
+ let n='';
+ try{n=(typeof MULTI!=='undefined'&&MULTI.info&&MULTI.info.me&&MULTI.info.me.name)||localStorage.getItem('rescene_museum_nick_v1')||''}catch(e){}
+ n=String(n).replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim().slice(0,20);
+ return n||'리마인'
+}
+function gbDate(v){const d=new Date(v);if(isNaN(d.getTime()))return String(v||'');return d.toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'})}
+function gbFetch(){
+ return fetch(GB_URL+'?'+GB_SELECT,{headers:gbHeaders(),cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+  .then(rows=>Array.isArray(rows)?rows.filter(x=>x&&typeof x.message==='string').map(x=>({id:x.id,nickname:String(x.nickname||'리마인').slice(0,20),message:x.message,date:gbDate(x.created_at)})):[])
+}
+function gbStatus(text){const el=document.querySelector('#gbState small');if(el)el.textContent=text||''}
+function gbRender(){
+ const box=$('notes');if(!box)return;
+ box.replaceChildren();
+ const items=gbRows||notes;
+ if(!items.length){
+  const p=document.createElement('p');p.className='people-empty';
+  p.textContent=gbRows?'아직 남긴 글이 없어요. 첫 글을 남겨 보세요.':'지금은 글을 불러오지 못했어요. 아래 상태를 확인해 주세요.';
+  box.append(p);return
+ }
+ for(const it of items){
+  const line=document.createElement('div');line.className='note';
+  const row=document.createElement('div');row.className='row';
+  const sm=document.createElement('small');sm.textContent=(it.nickname||'리마인')+'　·　'+(it.date||'');
+  row.append(sm);line.append(row);line.append(document.createTextNode(it.message));box.append(line)
+ }
+}
 function guestbook(){
  show(`<div class="pad"><div class="kicker">BLOOM GARDEN　 /　 GUESTBOOK</div><h2>방명록</h2><p>리센느와 함께한 천 일, 기억하고 싶은 장면을 남겨 주세요.</p>
  <form id="form"><textarea maxlength="180" aria-label="방명록 메시지" required placeholder="개인정보 없이 180자 이내로 적어 주세요."></textarea>
- <div class="row"><small>이 브라우저에만 저장됩니다.</small><button class="primary">기록하기</button></div></form><hr><div id="notes"></div></div>`);
- const box=$('notes');
- notes.forEach(([s,d],i)=>{let line=document.createElement('div');line.className='note';line.innerHTML='<div class="row"><small></small><button>삭제</button></div>';line.querySelector('small').textContent='REMINE　·　'+d;line.append(document.createTextNode(s));line.querySelector('button').onclick=()=>{notes.splice(i,1);if(!save(bookKey,notes))toast('이번 관람에만 반영됩니다.');guestbook()};box.append(line)});
- $('form').onsubmit=e=>{e.preventDefault();const msg=e.target.querySelector('textarea').value.trim();if(!msg)return;notes.unshift([msg,new Date().toLocaleDateString('ko-KR')]);let ok=save(bookKey,notes);guestbook();toast(ok?'메시지를 남겼습니다.':'저장 공간이 없어 이번 관람에만 표시됩니다.')}
+ <div class="row"><small>모든 방문자가 함께 보는 방명록입니다. 개인정보는 적지 마세요.</small><button class="primary">기록하기</button></div></form><hr><div id="notes" aria-live="polite"></div><div id="gbState"><small></small></div>
+ <p><small>남긴 글은 모두에게 보이며 삭제할 수 없어요. 내 닉네임은 위 '함께 관람 중'에서 바꿀 수 있어요.</small></p></div>`);
+ const form=$('form'),ta=form.querySelector('textarea'),btn=form.querySelector('button.primary');
+ const token=++gbSeq;gbRows=null;gbOnline=false;gbBusy=false;
+ gbRender();gbStatus('불러오는 중…');
+ gbFetch().then(rows=>{
+  if(token!==gbSeq||!document.getElementById('notes'))return;
+  gbRows=rows;gbOnline=true;gbRender();gbStatus('');
+ }).catch(()=>{
+  if(token!==gbSeq||!document.getElementById('notes'))return;
+  gbOnline=false;gbRender();gbStatus('지금은 서버에 연결할 수 없어요. 이 브라우저에 저장한 글만 보여요.');
+ });
+ form.onsubmit=e=>{
+  e.preventDefault();
+  if(gbBusy)return;
+  const msg=ta.value.trim().slice(0,180);if(!msg)return;
+  const nick=gbNick();gbBusy=true;if(btn)btn.disabled=true;
+  fetch(GB_URL,{method:'POST',headers:gbHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({nickname:nick,message:msg})})
+   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+   .then(()=>{
+    gbBusy=false;if(btn)btn.disabled=false;ta.value='';gbOnline=true;toast('메시지를 남겼습니다.');
+    if(token!==gbSeq||!document.getElementById('notes'))return;
+    return gbFetch().then(rows=>{if(token!==gbSeq||!document.getElementById('notes'))return;gbRows=rows;gbRender();gbStatus('')});
+   })
+   .catch(()=>{
+    gbBusy=false;if(btn)btn.disabled=false;
+    notes.unshift({nickname:nick,message:msg,date:new Date().toLocaleDateString('ko-KR')});
+    let ok=save(bookKey,notes);
+    toast(ok?'연결이 안 돼 이 브라우저에만 남겼습니다.':'네트워크 연결이 없어 남기지 못했습니다.');
+    if(token!==gbSeq||!document.getElementById('notes'))return;
+    if(!gbRows)gbRender();
+    gbStatus('지금은 서버에 연결할 수 없어요. 이 브라우저에 저장한 글만 보여요.');
+   });
+ }
 }
 document.addEventListener('click',e=>{
  let b=e.target.closest('button');if(!b)return;
