@@ -126,6 +126,25 @@ textarea{background:#f8f3fb;border:1px solid var(--line);font-size:16px;width:10
 .row{justify-content:space-between;gap:10px}
 .note{border-top:1px solid var(--line);padding:13px 0;overflow-wrap:anywhere;white-space:pre-wrap}
 .note button{font-size:12px}
+#pav{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(env(safe-area-inset-top),var(--edge)) + 64px);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:3;max-width:calc(100vw - 20px);pointer-events:none}
+#pav .pavbar{display:flex;align-items:center;gap:3px;padding:4px 8px;border-radius:24px;pointer-events:auto;max-width:100%;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#pav .pavbar::-webkit-scrollbar{display:none}
+#pav .pavbar button{min-height:30px;min-width:0;height:30px;padding:0 8px;border-radius:16px;font-size:10.5px;font-weight:700;white-space:nowrap;flex-shrink:0;color:#5b4369;background:#f1e8f7}
+#pav .pavbar button.on{background:linear-gradient(135deg,#5b3e7b,#7f5ba8 55%,#9a76c0);color:#fff;box-shadow:0 3px 10px #5a3e7855}
+#pav .pavlab{font-size:9.5px;font-weight:700;color:#8a6aa0;letter-spacing:.06em;padding:0 3px;flex-shrink:0}
+#pav .pavsep{width:1px;height:18px;background:#d8c7e8;margin:0 3px;flex-shrink:0}
+#pav #pavInfo{font-size:11px;font-weight:600;padding:3px 12px;border-radius:16px;color:#6b4d40;pointer-events:none;white-space:nowrap}
+#pav #pavShow{background:linear-gradient(120deg,#a474c4,#7c58ab);color:#fff}
+.arcnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 4px}
+.arcnav span{font:700 12px Arial;color:#7b628f;letter-spacing:.06em}
+.arcnav .pill{margin:0;font-weight:700}
+@media(max-width:980px){#pav{top:calc(max(env(safe-area-inset-top),var(--edge)) + 112px)}}
+@media(max-width:720px){#pav .pavbar button{font-size:10px;padding:0 8px}}
+@media(max-width:365px){nav button span{display:none}}
+@keyframes arcs{0%{transform:translate(-50%,16vh)}55%{opacity:1}100%{opacity:0;transform:translate(-50%,-2vh)}}
+#arcSplash{position:fixed;left:50%;top:38vh;transform:translate(-50%,0);z-index:9;pointer-events:none;text-align:center;color:#4b2f44;opacity:0;animation:arcs 2.6s ease forwards;padding:0 20px}
+#arcSplash b{display:block;font:italic 400 clamp(24px,6vw,46px)/1.1 var(--serif);letter-spacing:.02em}
+#arcSplash span{display:block;margin-top:6px;font:700 11px Arial;letter-spacing:.28em}
 @media(hover:hover){.tools button:hover,nav button:hover,.catalog button:hover,.pill:hover{background:#d9c7eb;color:#352546}}
 @media(pointer:coarse),(max-width:800px){
 #keys,#map,#fps{display:none}#joystick{display:flex}
@@ -253,7 +272,7 @@ textarea{border-radius:16px;background:#fcf9ff;border:1px solid #dccbea}
  <header id="top">
  <button class="home glass" data-go="0" title="로비로 이동"><span class="brand"><svg><use href="#logo"/></svg>RESCENE</span><span id="where">로비</span></button>
  <nav class="glass">
- <button data-go="1"><span>1관</span>아카이브</button><button data-go="2"><span>2관</span>시네마</button><button data-go="3"><span>3관</span>블룸가든</button>
+ <button data-go="1"><span>1관</span>아카이브</button><button data-go="2"><span>2관</span>시네마</button><button data-go="3"><span>3관</span>블룸가든</button><button data-go="4"><span>4관</span>포토관</button>
  </nav>
  <div id="status"><button class="glass" id="fps" title="시점 고정 (FPS) · 마우스로 둘러보기 · Esc 해제" aria-label="시점 고정 FPS 모드"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg><span>시점 고정</span></button><button class="glass" id="people" title="함께 관람 중인 리마인 보기" aria-label="함께 관람 중인 리마인 보기"><i id="live"></i><span aria-hidden="true">👥</span><span id="peopleCount">1</span></button><button class="glass" id="record" aria-label="관람 기록"><i id="dial"></i><span id="pct">0%</span></button><button class="info glass" data-help><svg><use href="#info"/></svg><span>안내</span></button></div>
  </header>
@@ -267,6 +286,33 @@ textarea{border-radius:16px;background:#fcf9ff;border:1px solid #dccbea}
  <button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path id="waves" d="m17 10 5 5m0-5-5 5"/></svg>소리</button>
  <button id="book"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>방명록</button>
  </div><button id="hint" hidden></button>
+ <div id="pav" hidden>
+  <div id="pavBar" class="pavbar glass" aria-label="포토 아카이브 필터와 빠른 이동">
+   <span class="pavlab">필터</span>
+   <button type="button" data-pf="all" class="on">전체</button>
+   <button type="button" data-pf="단체">단체</button>
+   <button type="button" data-pf="원이">원이</button>
+   <button type="button" data-pf="리브">리브</button>
+   <button type="button" data-pf="미나미">미나미</button>
+   <button type="button" data-pf="메이">메이</button>
+   <button type="button" data-pf="제나">제나</button>
+   <button type="button" id="pavShow">▶ 슬라이드쇼</button>
+   <i class="pavsep"></i>
+   <span class="pavlab">빠른 이동</span>
+   <button type="button" data-jp="Re:Scene">Re:Scene</button>
+   <button type="button" data-jp="SCENEDROME">SCENEDROME</button>
+   <button type="button" data-jp="Glow Up">Glow Up</button>
+   <button type="button" data-jp="Dearest">Dearest</button>
+   <button type="button" data-jp="lip bomb">lip bomb</button>
+   <button type="button" data-jp="Runaway">Runaway</button>
+   <button type="button" data-jp="Pretty Girl">Pretty Girl</button>
+   <button type="button" data-jp="PULSE">PULSE</button>
+   <button type="button" data-jp="1000 DAYS">1000 DAYS</button>
+   <button type="button" data-jp="SPECIAL">안원잘부</button>
+   <button type="button" data-jp="MEMBER">멤버 존</button>
+  </div>
+  <div id="pavInfo" class="glass">1000 DAYS ARCHIVE · 공식 포토 <b id="pavTotal">0</b>장</div>
+ </div>
 </div>
 <div id="flash"></div>
 <button id="recover" hidden>화면 복원 · ESC</button>
@@ -286,7 +332,7 @@ textarea{border-radius:16px;background:#fcf9ff;border:1px solid #dccbea}
 <p class="livecount" id="visitLine" aria-live="polite"><span class="lcd" id="visitDot"></span><span>지금 <b id="nowCount">1</b>명이 관람하고 있어요</span><span id="totalWrap" hidden><i>·</i><span>지금까지 <b id="totalCount">…</b>명이 다녀갔어요</span></span></p>
 <button id="begin">💜 관람 시작 <svg><use href="#arrow"/></svg></button>
 </div>
-<div class="itinerary"><span><i>01</i>THE ARCHIVE</span><b></b><span><i>02</i>SCENT CINEMA</span><b></b><span><i>03</i>BLOOM GARDEN</span></div>
+<div class="itinerary"><span><i>01</i>THE ARCHIVE</span><b></b><span><i>02</i>SCENT CINEMA</span><b></b><span><i>03</i>BLOOM GARDEN</span><b></b><span><i>04</i>PHOTO ARCHIVE</span></div>
 </section>
 <div id="shade" hidden><section id="dialog" role="dialog" aria-modal="true" aria-label="박물관 안내와 작품 정보"><button id="close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button><div id="body"></div></section></div>
 <div id="toast" role="status" hidden></div>
@@ -528,7 +574,10 @@ const events=[
  ['REMINE','데뷔 1000일 · 리마인','리센느의 팬덤 리마인(REMINE)과 함께한 데뷔 1000일을 기념하는 공간입니다. 2024.03.26 데뷔한 리센느가 2026.12.20 천 번째 날을 맞았습니다.','2026.12.20 · 18:00 KST','데뷔 1000일 당일 RESCENE 공식 유튜브 라이브 〈1000 🩷〉<br>2026.12.21 공식 쇼츠 〈1001💝〉','#9470b0','yt1000','RESCENE 공식 유튜브 〈1000 🩷〉 라이브 (2026.12.20) · ⓒ RESCENE','https://www.youtube.com/watch?v=19-5vVUSgOQ'],
  ['NOTES : BLOOMING','첫 단독 콘서트','리센느 데뷔 첫 단독 콘서트 〈NOTES : BLOOMING〉','2027.02.19 ~ 21 · 서울','<b>서울</b>　2027.02.19(금) ~ 21(일)<br>올림픽공원 올림픽홀 · 3회 전석 매진 (예매 오픈 5분 만)<br><br><b>추가 공연</b>　대전 · 광주 · 부산<br>2026.12.14 공식 확정 · 공연장과 세부 일정은 추후 공지<br><br>예매 · 쿠팡플레이 앱','#386e56','posterBloom','공식 포스터 · 제공 쿠팡플레이 · 더뮤즈엔터테인먼트','']
 ].map(([name,type,desc,date,detail,color,pkey,credit,link],i)=>({name,type,desc,date,detail,color,pkey,credit,link,key:'e'+i,i}));
-const works=[...albums,...movies,...events],rooms=['로비','아카이브','시네마','블룸가든'],halls=['RESCENE','THE ARCHIVE','SCENT CINEMA','BLOOM GARDEN'];
+const works=[...albums,...movies,...events],rooms=['로비','아카이브','시네마','블룸가든','포토 아카이브'],halls=['RESCENE','THE ARCHIVE','SCENT CINEMA','BLOOM GARDEN','OFFICIAL PHOTO ARCHIVE'];
+// 4관 · OFFICIAL PHOTO ARCHIVE — 공식 사진 197장(단체 40 · 원이 33 · 리브 30 · 미나미 29 · 메이 33 · 제나 32). 상세 출처: gallery_manifest.json
+const ARCHIVE=[["g001","Re:Scene",["단체"],"단체 공식 포토","2024-04-05","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1776157892200046825",0.7501,"안녕하세요! 제나입니다!!❤어제 라이브 어떠셨나요..? 🥺 저희가 유튜브 라이브는 처음이라 많이 서툴렀던 것 같은데 끝까지 봐주셔서 너무 감사합니다! 앞으로 점점 성장하는 모습 보여드리겠습니다..!! 어제 팬싸인회에서 힘도 많이 받았어요 😊😊 모든 팬"],["g002","Re:Scene",["단체"],"단체 공식 포토","2024-04-08","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1777003923179769951",0.75,"안녕하세용!! 미나미가 찾아왔습니다~🤍 오늘은 교복 컨셉으로 다 같이 맞춰봤는데 어떤가용…?🐥🤍 이번주 마무리를 팬 여러분들이랑 함께 해서 너무너무 행복합니다😳 다음주도 좋은 일주일이 될 수 있도록 리센느 보면서 힘내요!!! 화이팅💙"],["g003","Re:Scene",["단체"],"단체 공식 포토","2024-04-16","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1780223552551358480",1.3333,"[오늘의 리센느🌺] 240416 안녕~~!!! 오늘은 미나미가 찾아왔어용💙 리센느가 두 번째 더쇼를 출연하고 왔습니당!!! 벌써 데뷔하고 3주가 지났네요…😳 시간이 빠르네용ㅎㅎ 앞으로 많은 팬분들을 만나는 생각에 너무너무 설레요🫶 그리고..! 오늘은 "],["g004","Re:Scene",["단체"],"단체 공식 포토","2024-04-17","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1780580802776138052",1.3333,"[오늘의 리센느🌺] 240417 안녕하세용! 리브에요🫶🏻💕 너무 보고싶었어요ㅠㅠ🥺오늘 리센느는 쇼챔피언에서 무대를 하고 왔어용! 🫧🐰🥰여러분들께서 응원법을 열심히! 외쳐주신 덕분에 저희가 더욱더 행복하고 즐겁게 무대를 할 수 있었습니다!!❤️ 오늘 하"],["g005","Re:Scene",["단체"],"단체 공식 포토","2024-05-22","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1793270620010303979",1.3333,"🖤💙💜 쨘!!✨ 오늘은 한림즈가 와써여!🖤💙💜 여러분들이 좋아하실 것 같은 교복 사진을 올려봤어요ㅎㅎㅎ😝 저희 학교도 잘 다니면서 매일 열심히 연습 하고있어요!!! 기특하죠..?ㅎㅎ🥹 힘들 때는 리센느 보고 화이팅이에요 여러분…!😖💖"],["g006","Re:Scene",["원이"],"원이 공식 포토","2024-04-05","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1776158204365271376",0.7499,"[오늘의 리센느🌺] 240404"],["g007","Re:Scene",["원이"],"원이 공식 포토","2024-04-20","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1781345227699339486",0.751,"[오늘의 리센느🌺] 240419"],["g008","Re:Scene",["원이"],"원이 공식 포토","2024-05-23","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1793316687758184715",0.75,"[오늘의 리센느🌺] 240522"],["g009","Re:Scene",["리브"],"리브 공식 포토","2024-04-05","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1776158324343423095",0.7498,"[오늘의 리센느🌺] 240404"],["g010","Re:Scene",["리브"],"리브 공식 포토","2024-04-09","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1777471535131029507",0.75,"[오늘의 리센느🌺] 240408"],["g011","Re:Scene",["리브"],"리브 공식 포토","2024-05-23","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1793316726920368235",0.75,"[오늘의 리센느🌺] 240522"],["g012","Re:Scene",["미나미"],"미나미 공식 포토","2024-04-05","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1776158504694214788",0.7501,"[오늘의 리센느🌺] 240404"],["g013","Re:Scene",["미나미"],"미나미 공식 포토","2024-04-08","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1777004731426390166",0.75,"[오늘의 리센느🌺] 240407"],["g014","Re:Scene",["미나미"],"미나미 공식 포토","2024-05-23","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1793316747942273207",0.75,"[오늘의 리센느🌺] 240522"],["g015","Re:Scene",["메이"],"메이 공식 포토","2024-04-05","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1776158609069555936",0.75,"[오늘의 리센느🌺] 240404"],["g016","Re:Scene",["메이"],"메이 공식 포토","2024-05-16","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1791093326550290527",0.7499,"💛메이💛"],["g017","Re:Scene",["메이"],"메이 공식 포토","2024-05-27","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1795095150563111189",0.751,"💛메이💛 안뇽!! 메이에요! 약속 지켰쬬?🥰 엠카운트다운 비하인드 사진!! 생각보다 시간이 늦었는데 월요일도 고생 많았고! 잘 자요오💗"],["g018","Re:Scene",["제나"],"제나 공식 포토","2024-04-05","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1776158699247075387",0.7939,"[오늘의 리센느🌺] 240404"],["g019","Re:Scene",["제나"],"제나 공식 포토","2024-04-08","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1777005008254546132",0.75,"[오늘의 리센느🌺] 240407"],["g020","Re:Scene",["제나"],"제나 공식 포토","2024-05-22","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1793216049187545256",0.75,"💜제나💜 여러분! 이런 사진은 어떠신가요옹..?! 다들 남찍사를 엄~청 원하셔서 제가 깜짝으로 남찍사를 올려봤어용! 히히 💗 앞으로도 이런 사진 많이 올리려고 노력할테니까 마니마니 좋아해주쎄욤 🫠💓"],["g021","SCENEDROME",["단체"],"단체 공식 포토","2024-06-01","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1796849565334978742",0.75,"[오늘의 리센느🌺​] 240601 안뇽! 메이에요☀️​ 오늘 오랜만에 돌아온 앞치마 리센느!! 예쁜 꽃 보고 리센느 생각해 주기🤭​ 첫 활동도 끝까지 함께해 줘서 너무 고마워요💗​ 다음 활동도 계속 함께해요-!"],["g022","SCENEDROME",["단체"],"단체 공식 포토","2024-06-15","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1801862713687347317",0.75,"[오늘의 리센느🌺] 240615 안녕하세용💕 리브가 왔어용!! 오늘 저희가 보라매 공원에서 무대를 했어요!! 팬 여러분들과 관객분들께서 호응을 해주신 덕분에 더욱더 힘이 났어요!😍 아침부터 비가 와서 습해졌는데도 와주셔서 감사합니당!!💓 오늘도 만나서"],["g023","SCENEDROME",["단체"],"단체 공식 포토","2024-06-30","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1807356833461624989",0.75,"💙미나미💙 원짱&미냠이 데뷔 전 셀카💓 귀엽게 smile😉 히히"],["g024","SCENEDROME",["단체"],"단체 공식 포토","2024-08-04","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1819750658255511849",0.75,"[ 🌺] 240803 쨘 리마인 !! 오늘의 시구자 원이가 왔습니다✌⚾ 긴장 많이 했는데 저 잘했겠죠? 평소 야구를 좋아하는데 시구에 공연까지 하고 또 경기 관람도 하면서 열심히 응원까지 했는데 승리도 해서 더 뿌듯한 경기였습니다 너무 행복했어요😆 좋"],["g025","SCENEDROME",["단체"],"단체 공식 포토","2024-08-10","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1822208787681321083",0.75,"💚💛"],["g026","SCENEDROME",["원이"],"원이 공식 포토","2024-09-08","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1832584907408994657",0.7549,"[ 💘] 240907 📍"],["g027","SCENEDROME",["원이"],"원이 공식 포토","2024-09-12","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1834233789444468738",0.7499,"[ 💘] 240911 📍"],["g028","SCENEDROME",["원이"],"원이 공식 포토","2024-09-28","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1840015159357853797",0.7501,"[ 💞] 240928 📍"],["g029","SCENEDROME",["리브"],"리브 공식 포토","2024-09-01","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1830191463906623753",0.75,"[ 💘] 240901 📍"],["g030","SCENEDROME",["리브"],"리브 공식 포토","2024-09-15","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1835305064791167049",0.75,"🖤리브🤍 안경 뺏기👓😎"],["g031","SCENEDROME",["리브"],"리브 공식 포토","2024-10-10","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1844035140248576137",0.75,"[ 💞] 241009 📍"],["g032","SCENEDROME",["미나미"],"미나미 공식 포토","2024-09-01","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1830192657731371518",0.75,"[ 💘] 240901 📍"],["g033","SCENEDROME",["미나미"],"미나미 공식 포토","2024-09-13","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1834603440921604186",0.75,"[ 💘] 240913 📍"],["g034","SCENEDROME",["미나미"],"미나미 공식 포토","2024-09-15","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1835302549642957192",0.75,"💙미나미💙 あいどるみなみちゃん💙🌟"],["g035","SCENEDROME",["메이"],"메이 공식 포토","2024-09-01","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1830193978433531915",0.75,"[ 💘] 240901 📍"],["g036","SCENEDROME",["메이"],"메이 공식 포토","2024-09-12","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1834234153698500825",0.75,"[ 💘] 240911 📍"],["g037","SCENEDROME",["메이"],"메이 공식 포토","2024-09-13","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1834603692630450375",0.75,"[ 💘] 240913 📍"],["g038","SCENEDROME",["제나"],"제나 공식 포토","2024-09-02","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1830619000914805093",0.75,"💜제나💜 리마인🤍 제나에용!! 인기가요에서 찍은 사진이 왔어요오 💞 오늘 심플리도 잘 보셨나용?? 😖 내일 더쇼도 기대해주세욤!! 💘"],["g039","SCENEDROME",["제나"],"제나 공식 포토","2024-09-04","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1831136345558843679",0.75,"[ 💘] 240903 📍"],["g040","SCENEDROME",["제나"],"제나 공식 포토","2024-09-27","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1839648867819655353",0.75,"[ 💞] 240927 📍"],["g041","Glow Up",["원이"],"원이 공식 포토","2024-12-15","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1868264122166681836",0.75,"💚원이💚 읏추🥶"],["g042","Glow Up",["원이"],"원이 공식 포토","2024-12-15","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1868264122166681836",0.75,"💚원이💚 읏추🥶"],["g043","Glow Up",["원이"],"원이 공식 포토","2025-02-15","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1890589369653686635",0.7504,"💚원이💚 두근두근 첫 세트 🫧😝"],["g044","Glow Up",["원이"],"원이 공식 포토","2025-04-19","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1913525588629004788",0.7506,"💚원이💚 我爱你们 下次见❤️"],["g045","Glow Up",["리브"],"리브 공식 포토","2024-12-08","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1865709901508649082",0.75,"🖤리브🤍 도쿄타워에 와주신 리마인! 만나서 너무 행복했어요!! ✨ ❤️잊지 못할 하루였어요! 사랑해요 💗"],["g046","Glow Up",["리브"],"리브 공식 포토","2024-12-25","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1871748091747131838",0.8138,"🖤리브🤍 리마인! 메리크리스마스🎄울지마세요! 산타할아버지께서 선물 안 주십니다!🎅💗 모두 오늘 하루 행복하구 즐겁게 보내요!!🤩"],["g047","Glow Up",["리브"],"리브 공식 포토","2025-02-10","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1888898480728625593",0.75,"🖤리브🤍 음악중심 리부 🎤🤍😚"],["g048","Glow Up",["리브"],"리브 공식 포토","2025-04-16","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1912325070397272441",0.7504,"🖤리브🤍 수트착 셀카지롱 😚🕶️"],["g049","Glow Up",["미나미"],"미나미 공식 포토","2025-04-19","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1913529274935759028",0.7504,"💙미나미💙 See you next time🤍 谢谢💓"],["g050","Glow Up",["미나미"],"미나미 공식 포토","2025-04-19","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1913529274935759028",0.75,"💙미나미💙 See you next time🤍 谢谢💓"],["g051","Glow Up",["메이"],"메이 공식 포토","2025-02-12","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1889677944852779255",0.8187,"💛메이💛 드디어! 첫 주 차 사진 정리 완!⭐🫧"],["g052","Glow Up",["메이"],"메이 공식 포토","2025-02-13","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1890018707088527407",0.7507,"💛메이💛 오랜만에 쇼챔피언 🧼✨"],["g053","Glow Up",["메이"],"메이 공식 포토","2025-03-08","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1898205895672398102",0.7504,"💛메이💛 🫧드디어! 뮤뱅메이🫧"],["g054","Glow Up",["메이"],"메이 공식 포토","2025-03-23","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1903809036514201927",0.75,"💛메이💛 약속 지켰다아!!🌷"],["g055","Glow Up",["메이"],"메이 공식 포토","2025-04-06","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1908811377424433609",0.75,"💛메이💛 👓 ✌️"],["g056","Glow Up",["제나"],"제나 공식 포토","2024-12-01","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1863063024975970571",1.3333,"💜제나💜 해피제나데이 🎀🤍 리마인 덕분에 행복해따 😳🐿️"],["g057","Glow Up",["제나"],"제나 공식 포토","2024-12-01","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1863063024975970571",0.75,"💜제나💜 해피제나데이 🎀🤍 리마인 덕분에 행복해따 😳🐿️"],["g058","Glow Up",["제나"],"제나 공식 포토","2025-01-19","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1880925452522705311",0.75,"💜제나💜 오랜만에 LA 까엉이 😳🤍 리센느 300일을 축하하는 기념 🎀🩷 리마인 사랑해 😍"],["g059","Glow Up",["제나"],"제나 공식 포토","2025-01-19","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1880925452522705311",0.7639,"💜제나💜 오랜만에 LA 까엉이 😳🤍 리센느 300일을 축하하는 기념 🎀🩷 리마인 사랑해 😍"],["g060","Glow Up",["제나"],"제나 공식 포토","2025-04-05","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1908502530201706742",0.7504,"💜제나💜 거울 속 젠하 🩷🎀"],["g061","Dearest",["원이"],"원이 공식 포토","2025-05-23","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1925733457998590223",0.8022,"💚원이💚 🌟✨"],["g062","Dearest",["원이"],"원이 공식 포토","2025-06-17","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1934843448420450719",0.7504,"💚원이💚 비 온 뒤 맑음 ☀️"],["g063","Dearest",["원이"],"원이 공식 포토","2025-09-02","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1962697998183678113",0.75,"💚원이💚 첫 나고야 ❤️"],["g064","Dearest",["원이"],"원이 공식 포토","2025-09-13","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1966700184227795114",1.3333,"💚원이💚 머리띠 🎀"],["g065","Dearest",["리브"],"리브 공식 포토","2025-05-22","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1925438979580567807",0.8303,"🖤리브🤍 고려대 너무 재밌었어요~!!❤️❤️"],["g066","Dearest",["리브"],"리브 공식 포토","2025-07-06","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1941791810017538433",0.8366,"🖤리브🤍 이 순간을 잊지마 ⭐💗"],["g067","Dearest",["리브"],"리브 공식 포토","2025-09-03","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1963084535995810236",0.8178,"🖤리브🤍 나고야 너무 재밌었어 💗"],["g068","Dearest",["리브"],"리브 공식 포토","2025-09-25","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1971216689351229894",0.7504,"🖤리브🤍 오늘은 광주대!✨ 덕분에 너무 재밌었어요!🩷"],["g069","Dearest",["미나미"],"미나미 공식 포토","2025-05-18","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1923993839980904691",0.7504,"💙미나미💙 성년의 날 미리 축하해ㅐ🙈💖 성인 기념으로 New 네일아트랑 셀카ㅎㅎ"],["g070","Dearest",["미나미"],"미나미 공식 포토","2025-07-13","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1944255747459887111",1.0,"💙미나미💙 사랑하는 리마인 우리 꽃길만 걷자…🌷🌸"],["g071","Dearest",["미나미"],"미나미 공식 포토","2025-09-26","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1971558732590149866",0.82,"💙미나미💙 🍑🤍"],["g072","Dearest",["미나미"],"미나미 공식 포토","2025-09-26","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1971558732590149866",0.75,"💙미나미💙 🍑🤍"],["g073","Dearest",["메이"],"메이 공식 포토","2025-06-13","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1933366214106947660",0.7504,"💛메이💛 고려대 메.카❤️📸"],["g074","Dearest",["메이"],"메이 공식 포토","2025-07-27","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1949418422493946183",0.75,"💛메이💛 ✨💛"],["g075","Dearest",["메이"],"메이 공식 포토","2025-09-07","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1964684137358594074",0.75,"💛메이💛 머리 위로 묶었다아.!!"],["g076","Dearest",["메이"],"메이 공식 포토","2025-09-26","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1971555999455817887",0.75,"💛메이💛 광주대 메이네컷✌️"],["g077","Dearest",["제나"],"제나 공식 포토","2025-05-22","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1925499378107883887",0.7506,"💜제나💜 한쪽 땋기 젠하 어때요..? 🦋🤍"],["g078","Dearest",["제나"],"제나 공식 포토","2025-06-16","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1934453438538297835",0.7504,"💜제나💜 홍콩 사진 왔어요오 🦋🤍 훠궈 먹으러 가는 길….😻❤️"],["g079","Dearest",["제나"],"제나 공식 포토","2025-08-22","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1958819196546044266",0.7504,"💜제나💜 부힛💛 리마인 사랑행🤍"],["g080","Dearest",["제나"],"제나 공식 포토","2025-09-16","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1967761364493213980",0.75,"💜제나💜 리마인 사랑행💞🤍"],["g081","lip bomb",["단체"],"단체 공식 포토","2025-10-30","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1983553599222505898",0.75,"💜제나💜 막내즈 🐿️🐘🤍💕"],["g082","lip bomb",["단체"],"단체 공식 포토","2025-11-07","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1986641121502769460",0.7717,"💚원이💚 Heart Drop 🚨"],["g083","lip bomb",["원이"],"원이 공식 포토","2025-10-04","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1974423219265523904",0.864,"💚원이💚 첫 해외 팬콘서트 ➿💕 리마인 덕분에 행복해"],["g084","lip bomb",["원이"],"원이 공식 포토","2025-10-18","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1979515469788016673",0.7584,"💚원이💚 My first time in Malaysia 💕 thank you so much!"],["g085","lip bomb",["원이"],"원이 공식 포토","2025-10-25","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1981912687035785452",0.75,"💚원이💚 흔들🫨"],["g086","lip bomb",["원이"],"원이 공식 포토","2025-12-09","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1998309882668433865",0.75,"💚원이💚 머리띠 정어니🎀"],["g087","lip bomb",["리브"],"리브 공식 포토","2025-10-18","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1979537175307010395",0.75,"🖤리브🤍 말레이시아 1일차 공연 끝! 💖"],["g088","lip bomb",["리브"],"리브 공식 포토","2025-12-12","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1999330242054521191",1.3333,"🖤리브🤍 날씨 추우니까 따뜻하게 입어!🤍 🧤🧦🧣❄️"],["g089","lip bomb",["리브"],"리브 공식 포토","2025-12-25","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2003989653637288331",1.3333,"🖤리브🤍 리마인 메리크리스마스❄️🎄💝 오늘 하루 행복하게 보내요오 ❤️💚❤️💚❤️💚❤️💚"],["g090","lip bomb",["미나미"],"미나미 공식 포토","2025-11-10","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1987774118369112500",0.7273,"💙미나미💙 ⛓️🖤"],["g091","lip bomb",["미나미"],"미나미 공식 포토","2025-11-10","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1987774118369112500",0.8,"💙미나미💙 ⛓️🖤"],["g092","lip bomb",["미나미"],"미나미 공식 포토","2025-11-19","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1990996810740216231",0.7273,"💙미나미💙 🖤〰️"],["g093","lip bomb",["메이"],"메이 공식 포토","2025-10-10","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1976648700803039485",1.2503,"💛메이💛 두건메이 오랜만이죠?😚"],["g094","lip bomb",["메이"],"메이 공식 포토","2025-11-14","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1989279669762641958",0.75,"💛메이💛 돌아온 멜사❄️🤭"],["g095","lip bomb",["메이"],"메이 공식 포토","2025-11-16","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1990051062754238916",0.7273,"💛메이💛 <뮤직멩크>💗🤭 heart drop🖤"],["g096","lip bomb",["메이"],"메이 공식 포토","2026-01-30","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2017180904331083793",0.7273,"💛메이💛 Dear one🦄💗"],["g097","lip bomb",["제나"],"제나 공식 포토","2025-11-18","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1990791458107109597",0.7527,"💜제나💜 멋있어 막 시크하고 도도해 🤍"],["g098","lip bomb",["제나"],"제나 공식 포토","2025-12-06","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1997238566678884487",0.7273,"💜제나💜 올해 뮤직뱅크 막방까지 너무너무 행복한 추억 🤍🤍 사랑행🖤🐿️"],["g099","lip bomb",["제나"],"제나 공식 포토","2025-12-16","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2000921806241513609",0.7273,"💜제나💜 젠하 요정 등장이요,,✨🤍"],["g100","lip bomb",["제나"],"제나 공식 포토","2025-12-25","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2004173154592477656",0.75,"💜제나💜 리마인 크리스마스 즐겁게 보냈어요??🎀🤍 아무래도 마지막은 내 사진을 봐야 더 행복하겠지이~? ><"],["g101","Runaway",["단체"],"단체 공식 포토","2026-02-03","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2018527613996929448",0.7273,"[ RESCENE 3nd Mini Album [lip bomb] 음악방송 Behind Photo 📸 🔗"],["g102","Runaway",["단체"],"Runaway Concept Photo A · 단체","2026-04-01","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039328174467903768",0.7273,"RESCENE 1st Digital Single [Runaway] Concept Photo A WONI & MAY 🧭 2026.04.08 6PM (KST)"],["g103","Runaway",["단체"],"Runaway Concept Photo A · 단체","2026-04-01","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039328677729825250",0.7506,"RESCENE 1st Digital Single [Runaway] Concept Photo A 🧭 2026.04.08 6PM (KST)"],["g104","Runaway",["단체"],"Runaway Concept Photo B · 단체","2026-04-02","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039660363386331592",0.7273,"RESCENE 1st Digital Single [Runaway] Concept Photo B WONI & LIV & MINAMI 🧭 2026.04.08 6PM (KST)"],["g105","Runaway",["단체"],"Runaway Concept Photo B · 단체","2026-04-02","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039660866317279643",0.7273,"RESCENE 1st Digital Single [Runaway] Concept Photo B 🧭 2026.04.08 6PM (KST)"],["g106","Runaway",["원이"],"원이 공식 포토","2026-02-12","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2021922227604926955",0.7273,"💚원이💚 바닷속 리센느 만난 날 🫧🦭🐬🐢🪼🐠"],["g107","Runaway",["원이"],"Runaway Concept Photo A · 원이","2026-04-01","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039326925097726025",0.7273,"RESCENE 1st Digital Single [Runaway] Concept Photo A 🧭 2026.04.08 6PM (KST)"],["g108","Runaway",["원이"],"Runaway Concept Photo B · 원이","2026-04-02","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039659104415740066",1.3333,"RESCENE 1st Digital Single [Runaway] Concept Photo B 🧭 2026.04.08 6PM (KST)"],["g109","Runaway",["리브"],"리브 공식 포토","2026-02-10","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2021067613238157681",1.5,"🖤리브🤍 안녕안녕 🖐️🩷"],["g110","Runaway",["리브"],"Runaway Concept Photo A · 리브","2026-04-01","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039327167985979803",0.8,"RESCENE 1st Digital Single [Runaway] Concept Photo A 🧭 2026.04.08 6PM (KST)"],["g111","Runaway",["리브"],"Runaway Concept Photo B · 리브","2026-04-02","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039659356787233213",1.2397,"RESCENE 1st Digital Single [Runaway] Concept Photo B 🧭 2026.04.08 6PM (KST)"],["g112","Runaway",["미나미"],"미나미 공식 포토","2026-02-25","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2026556684840366497",0.75,"💙미나미💙 흔들흔들🌀"],["g113","Runaway",["미나미"],"Runaway Concept Photo A · 미나미","2026-04-01","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039327419581284657",0.7959,"RESCENE 1st Digital Single [Runaway] Concept Photo A 🧭 2026.04.08 6PM (KST)"],["g114","Runaway",["미나미"],"Runaway Concept Photo B · 미나미","2026-04-02","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039659608197698016",1.2499,"RESCENE 1st Digital Single [Runaway] Concept Photo B 🧭 2026.04.08 6PM (KST)"],["g115","Runaway",["메이"],"메이 공식 포토","2026-03-04","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2029023449684066675",0.75,"💛메이💛 인가💙👓 busy boy"],["g116","Runaway",["메이"],"Runaway Concept Photo A · 메이","2026-04-01","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039327671398903969",0.75,"RESCENE 1st Digital Single [Runaway] Concept Photo A 🧭 2026.04.08 6PM (KST)"],["g117","Runaway",["메이"],"Runaway Concept Photo B · 메이","2026-04-02","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039659860053352549",1.3333,"RESCENE 1st Digital Single [Runaway] Concept Photo B 🧭 2026.04.08 6PM (KST)"],["g118","Runaway",["제나"],"Runaway Concept Photo A · 제나","2026-04-01","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039327923010691535",0.8,"RESCENE 1st Digital Single [Runaway] Concept Photo A 🧭 2026.04.08 6PM (KST)"],["g119","Runaway",["제나"],"Runaway Concept Photo B · 제나","2026-04-02","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2039660111636127967",0.8,"RESCENE 1st Digital Single [Runaway] Concept Photo B 🧭 2026.04.08 6PM (KST)"],["g120","Runaway",["제나"],"제나 공식 포토","2026-04-20","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2046227425332437362",0.8,"💜제나💜 여자의 천사 👼🏻🪽"],["g121","Pretty Girl",["단체"],"단체 공식 포토","2026-06-18","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2067450675936801073",1.2499,"💘거제시X전참시 거제시 홍보대사 리센느 미니 팬미팅 응모💘 💚거제시 홍보대사 리센느와 함께하는 특별한 미니 팬미팅에 여러분을 초대합니다!💚 본 행사는 안전상의 문제로 소규모로 진행되며 선정자 외에는 출입이 제한됩니다. 당일 거제시 홍보팀과 MBC <전"],["g122","Pretty Girl",["단체"],"Pretty Girl Concept Photo · 단체","2026-06-30","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2071881438056820939",0.75,"RESCENE [Pretty Girl - Special Single] Concept Photo 🎀 2026.07.08 6PM (KST)"],["g123","Pretty Girl",["단체"],"RE:MEMBER 비하인드 · 단체","2026-07-10","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2075533975217717730",0.8,"[ 📸] 260710 📍"],["g124","Pretty Girl",["단체"],"RE:MEMBER 비하인드 · 단체","2026-07-12","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2075973390629040368",0.7562,"[ 📸] 260711 📍"],["g125","Pretty Girl",["단체"],"RE:MEMBER 비하인드 · 단체","2026-07-18","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2078404125436662135",0.8,"[ 📸] 260718 📍"],["g126","Pretty Girl",["원이"],"Pretty Girl Concept Photo · 원이","2026-06-29","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2071519044860096630",0.75,"RESCENE [Pretty Girl - Special Single] Concept Photo 🎀 2026.07.08 6PM (KST)"],["g127","Pretty Girl",["원이"],"원이 공식 포토","2026-07-11","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2075930922374045930",0.75,"💚원이💚 우이 ~"],["g128","Pretty Girl",["원이"],"원이 공식 포토","2026-07-16","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2077730672517734742",1.3333,"💚원이💚 만두 프리티걸 🎀💘"],["g129","Pretty Girl",["리브"],"리브 공식 포토","2026-06-17","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2067136952252653744",0.7998,"🖤리브🤍 밍뿌즈 🤍🩵"],["g130","Pretty Girl",["리브"],"Pretty Girl Concept Photo · 리브","2026-06-29","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2071519289836777704",1.0711,"RESCENE [Pretty Girl - Special Single] Concept Photo 🎀 2026.07.08 6PM (KST)"],["g131","Pretty Girl",["리브"],"Pretty Girl Concept Photo · 리브","2026-06-29","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2071519289836777704",1.3334,"RESCENE [Pretty Girl - Special Single] Concept Photo 🎀 2026.07.08 6PM (KST)"],["g132","Pretty Girl",["미나미"],"Pretty Girl Concept Photo · 미나미","2026-06-29","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2071519541369225488",0.751,"RESCENE [Pretty Girl - Special Single] Concept Photo 🎀 2026.07.08 6PM (KST)"],["g133","Pretty Girl",["미나미"],"Pretty Girl Concept Photo · 미나미","2026-06-29","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2071519541369225488",0.667,"RESCENE [Pretty Girl - Special Single] Concept Photo 🎀 2026.07.08 6PM (KST)"],["g134","Pretty Girl",["메이"],"메이 공식 포토","2026-06-01","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2061440271326597592",0.667,"💛메이💛 순천대!🍧🍴"],["g135","Pretty Girl",["메이"],"Pretty Girl Concept Photo · 메이","2026-06-29","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2071519793149264070",0.667,"RESCENE [Pretty Girl - Special Single] Concept Photo 🎀 2026.07.08 6PM (KST)"],["g136","Pretty Girl",["메이"],"메이 공식 포토","2026-07-12","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2076252142617411780",0.75,"💛메이💛 girl~pretty girl~🪞🤭"],["g137","Pretty Girl",["메이"],"메이 공식 포토","2026-08-07","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2085704978975584682",0.7021,"💛메이💛 😎프리티걸~"],["g138","Pretty Girl",["제나"],"Pretty Girl Concept Photo · 제나","2026-06-29","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2071520044736028696",0.8369,"RESCENE [Pretty Girl - Special Single] Concept Photo 🎀 2026.07.08 6PM (KST)"],["g139","Pretty Girl",["제나"],"제나 공식 포토","2026-07-22","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2079756700283003111",0.75,"💜제나💜 내가 좋아하는 날 🤍💕"],["g140","Pretty Girl",["제나"],"제나 공식 포토","2026-08-21","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2090630181803442524",0.667,"💜제나💜 kcon LA 🤍🖤"],["g141","PULSE",["단체"],"RE:MEMBER 비하인드 · 단체","2026-09-03","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2095493284747743414",0.667,"[ 📸] 260903 📍"],["g142","PULSE",["단체"],"RE:MEMBER 비하인드 · 단체","2026-09-11","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2098069542941688155",0.8289,"[ 📸] 260910 📍 Spotify House 서울"],["g143","PULSE",["단체"],"PULSE Concept Photo A · 단체","2026-10-19","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112107737765085188",0.667,"RESCENE [PULSE] Concept Photo A 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g144","PULSE",["단체"],"단체 공식 포토","2026-11-11","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2120453410491384153",0.667,"갤럭시 감사합니다❤️"],["g145","PULSE",["단체"],"RE:MEMBER 비하인드 · 단체","2026-11-20","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2123778445679480878",0.667,"[ 📸] 261120 📍 🏆"],["g146","PULSE",["원이"],"PULSE Concept Photo A · 원이","2026-10-19","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112106485190668753",0.667,"RESCENE [PULSE] Concept Photo A 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g147","PULSE",["원이"],"PULSE Concept Photo B · 원이","2026-10-20","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112468873241137236",0.667,"RESCENE [PULSE] Concept Photo B 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g148","PULSE",["원이"],"PULSE Concept Photo B · 원이","2026-10-20","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112468873241137236",0.75,"RESCENE [PULSE] Concept Photo B 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g149","PULSE",["리브"],"리브 공식 포토","2026-10-09","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2108552469223763976",0.751,"🖤리브🤍 해피투게더 ✨"],["g150","PULSE",["리브"],"PULSE Concept Photo A · 리브","2026-10-19","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112106730901643638",0.751,"RESCENE [PULSE] Concept Photo A 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g151","PULSE",["리브"],"PULSE Concept Photo B · 리브","2026-10-20","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112469118624608298",1.3333,"RESCENE [PULSE] Concept Photo B 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g152","PULSE",["미나미"],"미나미 공식 포토","2026-09-07","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2096853276935544999",1.3333,"💙미나미💙 넘넘 행복한 하루였당🪽🤍"],["g153","PULSE",["미나미"],"PULSE Concept Photo A · 미나미","2026-10-19","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112106982484189595",0.75,"RESCENE [PULSE] Concept Photo A 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g154","PULSE",["미나미"],"PULSE Concept Photo B · 미나미","2026-10-20","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112469370462978094",0.75,"RESCENE [PULSE] Concept Photo B 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g155","PULSE",["메이"],"메이 공식 포토","2026-09-21","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2101860619075133905",1.3333,"💛메이💛 서울대💙"],["g156","PULSE",["메이"],"PULSE Concept Photo A · 메이","2026-10-19","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112107234238898209",0.75,"RESCENE [PULSE] Concept Photo A 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g157","PULSE",["메이"],"PULSE Concept Photo B · 메이","2026-10-20","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112469622205059429",1.3333,"RESCENE [PULSE] Concept Photo B 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g158","PULSE",["제나"],"PULSE Concept Photo A · 제나","2026-10-19","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112107486152982850",0.75,"RESCENE [PULSE] Concept Photo A 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g159","PULSE",["제나"],"PULSE Concept Photo B · 제나","2026-10-20","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112469874081411314",0.7503,"RESCENE [PULSE] Concept Photo B 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g160","PULSE",["제나"],"PULSE Concept Photo B · 제나","2026-10-20","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112469874081411314",0.75,"RESCENE [PULSE] Concept Photo B 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g161","1000 DAYS",["단체"],"RE:MEMBER 비하인드 · 단체","2026-12-06","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2129587608892453011",0.7504,"[ 📸] 261206 📍 🏆"],["g162","1000 DAYS",["단체"],"단체 공식 포토","2026-12-08","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2130213289397473400",0.75,"12월도 잘 부탁해 🤍✨"],["g163","1000 DAYS",["단체"],"단체 공식 포토","2026-12-08","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/2130213289397473400",0.7559,"12월도 잘 부탁해 🤍✨"],["g164","1000 DAYS",["단체"],"단체 공식 포토","2026-12-08","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2130218432608240061",0.75,"다희 선배님 사랑합니다 🫶💓"],["g165","1000 DAYS",["단체"],"RE:MEMBER 비하인드 · 단체","2026-12-13","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2132080691278209040",0.7498,"[ 📸] 261213 📍2026 뮤직뱅크 글로벌 페스티벌 IN JAPAN"],["g166","1000 DAYS",["단체"],"단체 공식 포토","2026-12-13","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2132097965384966229",0.7568,"[📢] 리센느의 Youtube 라이브 보러오세요💓 Youtube에서 만나요!🙌🏻 🔗"],["g167","1000 DAYS",["단체"],"단체 공식 포토","2026-12-17","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2133222400879993180",0.75,"[📢] 리센느의 Youtube 라이브 보러오세요💓 Youtube에서 만나요!🙌🏻 🔗"],["g168","1000 DAYS",["단체"],"단체 공식 포토","2026-12-21","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2134944504956481632",0.7504,"[💎] 리센느 천일 🫶 (Membership Only) 🔗"],["g169","1000 DAYS",["미나미"],"RE:MEMBER 비하인드 · 미나미","2026-12-19","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2134242349719093465",0.667,"[ 📸] 261219 📍"],["g170","1000 DAYS",["미나미"],"RE:MEMBER 비하인드 · 미나미","2026-12-22","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2135314419060265339",0.75,"[ 📸] 261222 📍"],["g171","MEMBER",["원이"],"원이 공식 포토","2024-04-06","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1776284822501273791",0.75,"[오늘의 리센느🌺] 240405"],["g172","MEMBER",["원이"],"원이 공식 포토","2024-05-28","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1795407802871251309",0.8654,"[오늘의 리센느🌺] 240528"],["g173","MEMBER",["원이"],"원이 공식 포토","2024-09-27","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1839648318349320340",0.7975,"[ 💞] 240927 📍"],["g174","MEMBER",["원이"],"원이 공식 포토","2025-08-17","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1956910836146196659",0.75,"💚원이💚 ⚪➕👖🟰🙆🙆‍♀️"],["g175","MEMBER",["리브"],"리브 공식 포토","2024-04-06","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1776284998687150433",0.75,"[오늘의 리센느🌺] 240405"],["g176","MEMBER",["리브"],"리브 공식 포토","2024-04-29","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1784918454111506581",0.75,"🖤리브🖤 안녕하세용~!!!💗 리브가 왔어요! 😜 이 사진은 플라워 버전 안무 영상 찍었을 때 입었던 착장입니다!! 파란색으로 포인트를 줬답니다아~✌️ 어때용!? 다음에두 많은 사진들 들고 올게요!! 오늘 월요일인데 즐겁고 힘차게 보내요!! :)🫧💖"],["g177","MEMBER",["리브"],"리브 공식 포토","2024-09-12","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1834233922924020116",0.75,"[ 💘] 240911 📍"],["g178","MEMBER",["리브"],"리브 공식 포토","2025-10-18","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1979537175307010395",0.75,"🖤리브🤍 말레이시아 1일차 공연 끝! 💖"],["g179","MEMBER",["미나미"],"미나미 공식 포토","2024-04-26","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1783872733488836779",1.4995,"[오늘의 리센느🌺] 240426"],["g180","MEMBER",["미나미"],"미나미 공식 포토","2024-09-27","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1839648623589728585",1.3805,"[ 💞] 240927 📍"],["g181","MEMBER",["미나미"],"미나미 공식 포토","2025-07-13","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1944255747459887111",1.0,"💙미나미💙 사랑하는 리마인 우리 꽃길만 걷자…🌷🌸"],["g182","MEMBER",["미나미"],"PULSE Concept Photo B · 미나미","2026-10-20","RESCENE 공식 X (@RESCENEofficial)","https://x.com/RESCENEofficial/status/2112469370462978094",1.7778,"RESCENE [PULSE] Concept Photo B 4th Mini Album [PULSE] 🪽2026.11.03 6PM (KST)"],["g183","MEMBER",["메이"],"메이 공식 포토","2024-04-06","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1776285330649571470",0.75,"[오늘의 리센느🌺] 240405"],["g184","MEMBER",["메이"],"메이 공식 포토","2024-09-28","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1840015834414231892",0.75,"[ 💞] 240928 📍"],["g185","MEMBER",["메이"],"메이 공식 포토","2025-04-02","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1907366408293581007",0.785,"💛메이💛 메.카✨(메이 셀카라는 뜻💕)"],["g186","MEMBER",["메이"],"메이 공식 포토","2025-10-28","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1983085111928336494",0.7975,"💛메이💛 경주 K-EDU EXPO✌️💓"],["g187","MEMBER",["제나"],"제나 공식 포토","2024-04-06","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1776285542168289659",0.75,"[오늘의 리센느🌺] 240405"],["g188","MEMBER",["제나"],"제나 공식 포토","2024-09-28","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1840015959727444347",0.75,"[ 💞] 240928 📍"],["g189","MEMBER",["제나"],"제나 공식 포토","2025-04-05","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1908502530201706742",0.75,"💜제나💜 거울 속 젠하 🩷🎀"],["g190","MEMBER",["제나"],"제나 공식 포토","2025-05-24","RESCENE 멤버 X (@RESCENE_twt)","https://x.com/RESCENE_twt/status/1926209145620902022",0.75,"💜제나💜 젠하 똥머리 어때욤 😻🫧"],["g191","SPECIAL",["단체"],"긴급 회동 비하인드","2026.12.21","안녕하세요원이입니다잘부탁드립니다 (YouTube 커뮤니티)","https://www.youtube.com/@helloiamwoninicetomeetyou/posts",0.75,"안녕하세요원이입니다잘부탁드립니다 공식 커뮤니티 포토"],["g192","SPECIAL",["단체"],"크리스마스 단체 포토","2026.12.21","안녕하세요원이입니다잘부탁드립니다 (YouTube 커뮤니티)","https://www.youtube.com/@helloiamwoninicetomeetyou/posts",1.4995,"안녕하세요원이입니다잘부탁드립니다 공식 커뮤니티 포토"],["g193","SPECIAL",["단체"],"완구점 데이트","2026.12.12","안녕하세요원이입니다잘부탁드립니다 (YouTube 커뮤니티)","https://www.youtube.com/@helloiamwoninicetomeetyou/posts",1.3805,"안녕하세요원이입니다잘부탁드립니다 공식 커뮤니티 포토"],["g194","SPECIAL",["원이"],"아이템 가득 원이","2026.11.30","안녕하세요원이입니다잘부탁드립니다 (YouTube 커뮤니티)","https://www.youtube.com/@helloiamwoninicetomeetyou/posts",1.0,"안녕하세요원이입니다잘부탁드립니다 공식 커뮤니티 포토"],["g195","SPECIAL",["단체"],"야외 계단 산책","2026.11.20","안녕하세요원이입니다잘부탁드립니다 (YouTube 커뮤니티)","https://www.youtube.com/@helloiamwoninicetomeetyou/posts",1.7778,"안녕하세요원이입니다잘부탁드립니다 공식 커뮤니티 포토"],["g196","SPECIAL",["단체"],"네 명의 셀카","2026.10.31","안녕하세요원이입니다잘부탁드립니다 (YouTube 커뮤니티)","https://www.youtube.com/@helloiamwoninicetomeetyou/posts",0.75,"안녕하세요원이입니다잘부탁드립니다 공식 커뮤니티 포토"],["g197","SPECIAL",["원이"],"스테이지 위의 원이","2026.09.14","안녕하세요원이입니다잘부탁드립니다 (YouTube 커뮤니티)","https://www.youtube.com/@helloiamwoninicetomeetyou/posts",0.75,"안녕하세요원이입니다잘부탁드립니다 공식 커뮤니티 포토"]].map(([id,sec,mem,title,date,src,srcUrl,aspect,caption],i)=>({i,id,sec,mem,title,date,src,srcUrl,aspect,caption,full:'assets/gallery/'+id+'.webp',thumb:'assets/gallery/thumb/'+id+'.webp'}));
+const ARC_LABEL={'Re:Scene':'RE:SCENE','SCENEDROME':'SCENEDROME','Glow Up':'GLOW UP','Dearest':'DEAREST','lip bomb':'LIP BOMB','Runaway':'RUNAWAY','Pretty Girl':'PRETTY GIRL','PULSE':'PULSE','1000 DAYS':'1000 DAYS','MEMBER':'MEMBER ZONE','SPECIAL':'SPECIAL · 안원잘부'};
 const PHOTO_AR={g0:800/640,g1:720/900,g2:720/900,g3:900/599,g4:720/900,g5:720/900,g6:800/640,g7:900/841,yt1001:540/962};
 const arOf=(im,fb)=>im&&im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:fb;
 const no=i=>String(i+1).padStart(2,'0'),font='Georgia, "Times New Roman", "Noto Serif CJK KR", serif',sans='Arial,"Malgun Gothic",sans-serif';
@@ -609,7 +658,7 @@ function show(html){
  if(!modal)previous=document.activeElement;
  modal=true;if(document.pointerLockElement)document.exitPointerLock();cancelInput();$('shade').hidden=false;$('body').innerHTML=html;$('dialog').scrollTop=0;$('close').focus({preventScroll:true});
 }
-function closeModal(){modal=false;$('shade').hidden=true;$('body').replaceChildren();previous?.focus?.({preventScroll:true})}
+function closeModal(){modal=false;arcView=null;arcList=[];$('shade').hidden=true;$('body').replaceChildren();previous?.focus?.({preventScroll:true})}
 $('close').onclick=closeModal;$('shade').onclick=e=>{if(e.target===$('shade'))closeModal()};
 const linkIcon='<svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg>';
 function help(){
@@ -617,8 +666,9 @@ function help(){
  <h2>관람 안내</h2><p><b>향기로 다시(RE) 장면(SCENE)을 떠올리다</b></p>
  <p>리센느(RESCENE)는 원이·리브·미나미·메이·제나로 구성된 THE MUZE Entertainment의 5인조 그룹입니다. 2024.03.26 싱글 1집 [Re:Scene]의 UhUh로 데뷔했습니다. 앨범마다 시그니처 향이 있습니다.</p>
  <p>2026.12.20 데뷔 1000일 · 팬덤 리마인(REMINE)</p>
- <hr><h3>로비에서 블룸가든까지</h3>
+ <hr><h3>로비에서 포토 아카이브관까지</h3>
  <p>화면 위의 관 이름을 누르면 바로 이동합니다. RESCENE 로고로 로비에 돌아오세요. 작품이나 안내판을 눌러 자세히 보고, 원형 진행률을 눌러 감상한 작품을 확인하세요.</p>
+ <p><b>4관 · OFFICIAL PHOTO ARCHIVE</b> — RESCENE 공식 X(@RESCENEofficial · @RESCENE_twt)와 〈안녕하세요원이입니다잘부탁드립니다〉 공식 커뮤니티에 공개된 공식 사진 ${ARCHIVE.length}장을 시대별(Re:Scene → 1000 DAYS) 9개 섹션과 멤버 존으로 전시했습니다. 상단 칩으로 멤버별 강조·빠른 이동·슬라이드쇼를 쓸 수 있고, 사진을 누르면 이전/다음(키보드 ← →)으로 넘길 수 있어요.</p>
  <p>PC · WASD 또는 방향키로 걷고 Shift로 빠르게 이동합니다. 바닥 클릭으로 목적지를 지정하고, 드래그로 시점을 돌리고, 휠로 확대합니다. 작품 근처에서 E 키로 열 수도 있습니다.</p>
  <p>모바일 · 왼쪽 조이스틱으로 이동하고 다른 손가락으로 화면을 밀어 둘러보세요. 벤치 가까이에서 앉을 수 있습니다. 포토존에서 화면을 숨긴 뒤 화면을 두 번 누르면 돌아옵니다.</p>
  <p>소리는 기본으로 꺼져 있습니다. 소리 버튼을 누르면 잔잔한 피아노 배경음악(CC0)이 흐르고 다시 누르면 멈춥니다. 공식 유튜브 버튼은 새 탭에서 열리며 인터넷 연결이 필요합니다.</p>
@@ -628,7 +678,7 @@ function help(){
 function catalog(){
  show(`<div class="pad"><div class="kicker">VISITOR RECORD　 /　 ${$('pct').textContent}</div><h2>관람 기록</h2>
  <p>작품 ${works.length}점 중 ${seen.size}점 감상 · ✓ 표시가 감상한 작품입니다.</p>
- ${[albums,movies,events].map((list,i)=>`<h3>${no(i)}　${halls[i+1]} ${started?'<button class="pill" data-go="'+(i+1)+'">이동</button>':''}</h3><div class="catalog">${list.map(w=>`<button class="${seen.has(w.key)?'seen':''}" data-work="${w.key}">${seen.has(w.key)?'✓':'○'}　${w.name}</button>`).join('')}</div>`).join('')}</div>`)
+ ${[albums,movies,events].map((list,i)=>`<h3>${no(i)}　${halls[i+1]} ${started?'<button class="pill" data-go="'+(i+1)+'">이동</button>':''}</h3><div class="catalog">${list.map(w=>`<button class="${seen.has(w.key)?'seen':''}" data-work="${w.key}">${seen.has(w.key)?'✓':'○'}　${w.name}</button>`).join('')}</div>`).join('')}<hr><h3>04　OFFICIAL PHOTO ARCHIVE ${started?'<button class="pill" data-go="4">이동</button>':''}</h3><p>4관 포토 아카이브 — 공식 사진 ${ARCHIVE.length}장 (시대별 9개 섹션 · 멤버 존 · SPECIAL 안원잘부).</p></div>`)
 }
 function visit(w){
  seen.add(w.key);save(visitKey,[...seen]);progress();
@@ -778,6 +828,10 @@ function guestbook(){
 document.addEventListener('click',e=>{
  let b=e.target.closest('button');if(!b)return;
  if(b.dataset.pal!==undefined){applyPalette(+b.dataset.pal);return}
+ if(b.dataset.arc!==undefined){arcStep(+b.dataset.arc);return}
+ if(b.dataset.pf!==undefined){setPavFilter(b.dataset.pf);return}
+ if(b.dataset.jp!==undefined){jumpToEra(b.dataset.jp);return}
+ if(b.id==='pavShow'){startSlideshow();return}
  if(b.id==='people'&&started){MULTI.open();return}
  if(b.hasAttribute('data-help'))help();
  if(b.hasAttribute('data-catalog'))catalog();
@@ -808,7 +862,7 @@ $('sound').onclick=async()=>{
 };
 // Coordinates are in metres. The galleries share one continuous negative-Z axis.
 const T=window.THREE,coarse=matchMedia('(pointer:coarse)').matches;
-const bounds=[8,-12,-32,-56,-78],wide=[8,5,9,9],height=[8,4.5,5.5,7],doors=[0,0,0,6.85],spawn=[[0,3.9],[0,-15.9],[0,-36.3],[.1,-60.7]];
+const bounds=[8,-12,-32,-56,-78,-126],wide=[8,5,9,9,12],height=[8,4.5,5.5,7,10],doors=[0,0,0,6.85,6.85],spawn=[[0,3.9],[0,-15.9],[0,-36.3],[.1,-60.7],[4.2,-80.6]];
 const polished=[],groups=[],solids=[],interactive=[],seats=[],spinners=[],lamps=[],frames=[],keys=new Set();
 let renderer,scene,camera,raycaster,world,unit,quad,ball,gold,bronze,cream,white,strip,glow,fade,wood,petalPink,leaf,avatar,figure,hero,mainScreen,activeMV=-1,ring,motes,scentCloud,tracker,spot,hemi,ambient,accentA,accentB;
 const v=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
@@ -929,14 +983,14 @@ function portal(i,g,x,z,w,h,mat,back){
 }
 function shell(i){
  const g=groups[i],a=bounds[i],b=bounds[i+1],L=a-b,z=(a+b)/2,w=wide[i],h=height[i],night=i===2;
- const mat=pbr([0xffe5e2,0xfff2d9,0x29233e,0xfdf9ed][i],night?.75:.80,0,{map:tex(maps.fabric,[3,2])});
+ const mat=pbr([0xffe5e2,0xfff2d9,0x29233e,0xfdf9ed,0xfbf4ec][i],night?.75:.80,0,{map:tex(maps.fabric,[3,2])});
  const trim=night?bronze:cream;
- let floor=new T.MeshPhysicalMaterial({color:[0xecd3d7,0xead8c1,0x383046,0xf2e8da][i],roughness:.39,metalness:0,map:tex(maps.stone,[w,L/2]),roughnessMap:tex(maps.rough,[w/2,L/4],true),clearcoat:.32,clearcoatRoughness:.31});
+ let floor=new T.MeshPhysicalMaterial({color:[0xecd3d7,0xead8c1,0x383046,0xf2e8da,0xf1e8dc][i],roughness:.39,metalness:0,map:tex(maps.stone,[w,L/2]),roughnessMap:tex(maps.rough,[w/2,L/4],true),clearcoat:.32,clearcoatRoughness:.31});
  polished.push(box(g,floor,0,-.105,z,w*2,.21,L));
- const ceiling=pbr([0xffe3e2,0xf9ead9,0x1f1830,0xfffcf0][i],.75);
+ const ceiling=pbr([0xffe3e2,0xf9ead9,0x1f1830,0xfffcf0,0xfff8f1][i],.75);
  if(night){mat.envMapIntensity=.24;floor.envMapIntensity=.23;ceiling.envMapIntensity=.19}
- if(i!==3)box(g,ceiling,0,h+.11,z,w*2,.22,L);
- else{
+ if(i!==3&&i!==4)box(g,ceiling,0,h+.11,z,w*2,.22,L);
+ else if(i===3){
  let sh=new T.Shape();sh.moveTo(-w,-L/2);sh.lineTo(w,-L/2);sh.lineTo(w,L/2);sh.lineTo(-w,L/2);sh.closePath();
  let hole=new T.Path();hole.absarc(0,0,4.35,0,TAU,true);sh.holes.push(hole);
  ceiling.side=T.DoubleSide;mesh(g,new T.ExtrudeGeometry(sh,{depth:.22,bevelEnabled:false,curveSegments:56}),ceiling,0,h,z).rotation.x=-PI/2;
@@ -945,6 +999,21 @@ function shell(i){
  for(let r of [4.36,4.55,4.92])hoop(g,r===4.55?strip:gold,0,h-.055,z,r,.052);
  for(let j=0;j<12;j++)box(g,cream,0,h-.01,z,.055,.06,8.74).rotation.y=j*PI/12;
  hoop(g,gold,0,h-.08,z,1.18,.08)
+ }
+ else{
+ // 4관 · 포토 아카이브: 높은 천장 + 아트리움 대형 천창 + 회랑 중앙 천창
+ box(g,ceiling,0,h+.11,z,w*2,.22,L);
+ let sky=canvas(512),ctx=sky.getContext('2d');ctx.fillStyle='#aedafa';ctx.fillRect(0,0,512,512);wash(ctx,300,288,245,'#fff','#fffde9','#c7e6ff00');
+ const skyMat=art(sky);
+ plane(g,skyMat,0,h+.085,-85.2,13.2,11.6,0,PI/2);
+ for(let k=-3;k<=3;k++)box(g,gold,k*1.9,h+.06,-85.2,.1,.08,11.9);
+ for(let k=-2;k<=2;k++)box(g,gold,0,h+.06,-85.2+k*2.0,13.4,.09,.1);
+ for(let s of [-1,1])box(g,strip,s*6.55,h+.05,-85.2,.08,.06,11.5);
+ plane(g,skyMat,0,h+.085,-107.6,5.4,26.8,0,PI/2);
+ for(let k=-5;k<=5;k++)box(g,gold,0,h+.06,-94.6+k*2.4,5.6,.09,.12);
+ for(let s of [-1,1])box(g,strip,s*2.72,h+.05,-107.6,.07,.06,26.6);
+ for(let k=-2;k<=2;k++)box(g,gold,k*1.32,h+.06,-107.6,.08,.07,27);
+ for(let r of [4.2,4.55])hoop(g,r===4.55?strip:gold,0,h-.055,-85.2,r,.052);
  }
  for(let s of [-1,1]){
  box(g,mat,s*(w+.12),h/2,z,.24,h,L);
@@ -963,13 +1032,14 @@ function shell(i){
  }
  for(let back of [true,false]){
  let edge=back?a:b,Z=edge+(back?.12:-.12);
- if((back&&i===0)||(!back&&i===3)){
+ if((back&&i===0)||(!back&&i===4)){
  box(g,mat,0,h/2,Z,2*w,h,.24);block(i,0,Z,2*w,.24,h);
  box(g,trim,0,.04,edge+(back?-.03:.03),w*2,.08,.06)
  }else portal(i,g,doors[back?i:i+1],edge+(back?-.12:.12),w,h,mat,back)
  }
- for(let j=0;j<6;j++)for(let s of [-1,1]){
- let x=s*(w-1.22),zz=a-(j+.5)*L/6;
+ const NL=i===4?10:6;
+ for(let j=0;j<NL;j++)for(let s of [-1,1]){
+ let x=s*(w-1.22),zz=a-(j+.5)*L/NL;
  drum(g,bronze,x,h-.046,zz,.129,.09);drum(g,strip,x,h-.095,zz,.092,.02);
  pool(g,s*(w-1.4),zz,3.7,4.35,night?0xcc7def:0xffcf91,night?.15:.24)
  }
@@ -1139,8 +1209,8 @@ function lobby(){
  box(sign,gold,0,.67,0,.06,1.3,.055);drum(sign,gold,0,.04,0,.35,.08);
  box(sign,gold,0,1.33,0,1.54,1.06,.08);
  let el=canvas(720,480),c=el.getContext('2d');c.fillStyle='#fff6ec';c.fillRect(0,0,720,480);
- let lines=x<0?['RESCENE','향기로 기억하는 천 개의 장면','2024.03.26  —  2026.12.20','관람 안내　 ↗']:['GALLERIES','01　 THE ARCHIVE','02　 SCENT CINEMA','03　 BLOOM GARDEN'];
- lines.forEach((s,k)=>write(c,s,360,[94,218,300,382][k],k?39:66,'#69405e',k?sans:font));
+ let lines=x<0?['RESCENE','향기로 기억하는 천 개의 장면','2024.03.26  —  2026.12.20','관람 안내　 ↗']:['GALLERIES','01　 THE ARCHIVE','02　 SCENT CINEMA','03　 BLOOM GARDEN','04　 PHOTO ARCHIVE'];
+ lines.forEach((s,k)=>{if(x<0)write(c,s,360,[94,218,300,382][k],k?39:66,'#69405e',k?sans:font);else write(c,s,360,[66,160,238,316,394][k],k?31:56,'#69405e',k?sans:font)});
  bind(plane(sign,art(el),0,1.33,.047,1.48,1),x<0?help:$('map').onclick,x<0?'관람 안내':'전시 지도');
  block(0,x,-.34,1.52,.33,1.92).display=true;ao(sign,0,0,1.32,.85)
  }
@@ -1287,7 +1357,7 @@ function garden(){
  column(g,7.86*s,zz,7,.24);block(3,7.86*s,zz,.74,.74,7);
  if(j!==0||s<0){planter(g,6.98*s,zz,1.13);block(3,6.98*s,zz,1.38,1.38,2.52)}
  }
- for(let x of [3.8,6.81]){curtain(g,x*s,-77.8,6.81,2.9,0xe7b1b7);planter(g,x*s,-76.34,1.46);block(3,x*s,-76.34,1.8,1.86,3)}
+ for(let x of (s<0?[3.8,6.81]:[3.8])){curtain(g,x*s,-77.8,6.81,2.9,0xe7b1b7);planter(g,x*s,-76.34,1.46);block(3,x*s,-76.34,1.8,1.86,3)}
  }
  let walls=[[-8.75,-61,PI/2],[-8.75,-72.94,PI/2],[8.75,-72.94,-PI/2]];
  const wallBase=(p,m)=>{box(p,m,0,.37,-.17,5.2,4.04,.145);drum(p,m,0,2.38,-.17,2.6,.145).rotation.x=PI/2;
@@ -1351,6 +1421,252 @@ function garden(){
  let o=plane(g,haze(0xfff8ce,.085),x-.7,3.66,Z+1,1.75,8.36,.35);o.rotation.z=-.28
  }
 }
+// ══════════════════════ 4관 · OFFICIAL PHOTO ARCHIVE ══════════════════════
+// 184장 공식 사진(단체·멤버 5명 밸런스). 썸네일 WebP는 거리 기반 지연 로딩(동시 3개, 최대 64장) — 모바일 메모리 보호.
+const ARC_SUB={'Re:Scene':'2024.03.26 · 1st Single Album','SCENEDROME':'2024.08.27 · 1st Mini Album','Glow Up':'2025.02.05 · 2nd Mini Album','Dearest':'2025.07.02 · 2nd Single Album','lip bomb':'2025.11.25 · 3rd Mini Album','Runaway':'2026.04.08 · Digital Single','Pretty Girl':'2026.07.08 · Special Single','PULSE':'2026.11.03 · 4th Mini Album','1000 DAYS':'2026.12.20 · 데뷔 1000일','SPECIAL':'안원잘부 · VARIETY & BEHIND'};
+const ARC={planes:[],queue:[],loading:0,nloaded:0,filter:'all',sections:{},ph:null,phDim:null,busy:false};
+let arcView=null,arcList=[],arcPos=0;
+function photoArchive(){
+ const g=groups[4], N=ARCHIVE.length;
+ ARC.ph=basic(0xf3e8da); ARC.phDim=basic(0x8b7f75);
+ // ── atrium floor: runner + medallion
+ box(g,pbr(0xf2e3cf,.9,0,{map:tex(maps.fabric,[3,16])}),0,.012,-107.5,5.2,.012,28.6);
+ for(let s of [-1,1])box(g,gold,s*2.62,.019,-107.5,.026,.008,28.4);
+ hoop(g,gold,0,.02,-86,4.3,.03); hoop(g,strip,0,.02,-86,4.5,.018);
+ // ── atrium centrepiece: 1000 DAYS ARCHIVE monument (dynamic count)
+ const mon=group(g,0,0,-86.2);
+ box(mon,cream,0,3.5,0,5.9,6.4,.42,true);
+ box(mon,gold,0,6.78,0,6.06,.07,.5); box(mon,gold,0,.34,.1,6.06,.06,.12);
+ for(let s of [-1,1])box(mon,gold,s*2.98,3.5,.1,.045,6.2,.05);
+ label(mon,'1000 DAYS ARCHIVE',0,7.62,.23,4.7,.6,'#6e4a34',font,'italic');
+ label(mon,'OFFICIAL PHOTO ARCHIVE',0,6.86,.23,4.2,.34,'#92704e',sans,'bold');
+ label(mon,'공식 포토 총 '+N+'장',0,6.24,.23,3.5,.42,'#583a2b',sans,'bold');
+ numeral(mon,0,2.0,.2,.55);
+ label(mon,'2024.03.26  —  2026.12.20',0,.52,.23,3.9,.24,'#8a6a50',sans);
+ block(4,0,-86.2,5.9,.8,7.4);
+ ao(g,0,-85.2,7.6,3.2,.4); pool(g,0,-85.8,9.2,6.8,0xffe6ba,.42);
+ chandelier(g,0,9.35,-83.0,2.5,.85);
+ chandelier(g,-6.5,9.1,-87.6,1.35,.55); chandelier(g,6.5,9.1,-87.6,1.35,.55);
+ bench(4,g,-8.2,-91.2,PI/2,0xd9c3b0,2.6); bench(4,g,8.2,-91.2,PI/2,0xd9c3b0,2.6);
+ // ── member zones (5 bays along the atrium walls)
+ const mems=[['원이','WONI',-1,-81.4],['리브','LIV',-1,-85.3],['미나미','MINAMI',-1,-89.2],['메이','MAY',1,-84.3],['제나','ZENA',1,-88.5]];
+ const bayPal={원이:0xf7e1dc,리브:0xe6e0f2,미나미:0xdeecf0,메이:0xf7edd6,제나:0xece2f3};
+ const mc={};ARCHIVE.forEach(e=>e.mem.forEach(m=>mc[m]=(mc[m]||0)+1));
+ for(const [ko,en,side,zc] of mems){
+  const p=group(g,side*11.62,0,zc,side<0?PI/2:-PI/2);
+  box(p,pbr(bayPal[ko],.82),0,3.35,-.24,3.9,5.5,.12);
+  for(let sd of [-1,1])box(p,gold,sd*1.96,3.35,-.15,.03,5.3,.03);
+  box(p,gold,0,6.12,-.15,3.94,.03,.03);
+  label(p,en,0,5.4,.0,3.0,.68,'#6a4633',font,'italic');
+  label(p,ko+' · 공식 포토 '+(mc[ko]||0)+'장 중 4장',0,4.78,.0,2.9,.22,'#8a6650',sans,'bold');
+  const es=ARCHIVE.filter(e=>e.sec==='MEMBER'&&e.mem[0]===ko);
+  es.forEach((e,k)=>arcFrame(p,e,(k%2?.84:-.84),(k<2?3.36:1.46),0,0,1.34,1.42,3.3));
+  block(4,side*11.5,zc,.9,4.0,5.6);
+  pool(g,side*10.5,zc,3.8,4.4,0xffe9c4,.4);
+ }
+ // right wall sign near the entrance
+ label(g,'OFFICIAL PHOTO ARCHIVE',11.84,5.75,-80.2,4.4,.5,'#6e4a34',font,'',-PI/2);
+ label(g,'공식 포토 아카이브',11.84,5.16,-80.2,2.8,.34,'#8a6650',sans,'bold',-PI/2);
+ label(g,'1000 DAYS · '+N+' PHOTOS',11.84,4.63,-80.2,3.0,.26,'#9a7a5c',sans,'',-PI/2);
+ // ── grand arch into the era galleries (z=-92)
+ for(let s of [-1,1]){
+  column(g,s*3.62,-92,5.7,.4); block(4,s*3.62,-92,.98,.98,9.9);
+  box(g,gold,s*3.62,5.62,-91.8,.14,.1,.14);
+ }
+ hoop(g,gold,0,5.6,-91.84,3.62,.1,false,PI);
+ hoop(g,strip,0,5.6,-91.7,3.5,.03,false,PI);
+ block(4,0,-92,7.4,.5,3.6,false,6.4);
+ label(g,'OFFICIAL PHOTO ARCHIVE',0,8.92,-91.74,5.8,.52,'#6e4a34',font,'italic');
+ label(g,'시대별 공식 포토 갤러리　·　Re:Scene  →  1000 DAYS',0,8.24,-91.74,5.0,.28,'#8a6a4f',sans,'bold');
+ // ── two grand island walls
+ const islZ0=-92.9,islZ1=-123.9,len=islZ0-islZ1,zcI=(islZ0+islZ1)/2;
+ for(let s of [-1,1]){
+  const x=s*3.4;
+  box(g,pbr(0xfbf3e8,.82),x,3.05,zcI,.46,6.1,len);
+  box(g,gold,x,6.13,zcI,.56,.06,len+.06);
+  box(g,gold,x,.12,zcI,.56,.24,len+.02);
+  box(g,strip,x,6.05,zcI,.06,.025,len-.2);
+  block(4,x,zcI,.56,len,6.1);
+ }
+ // ── wall frieze lines
+ for(let s of [-1,1]){box(g,gold,s*(12-.055),7.86,-107.5,.03,.045,30);box(g,gold,s*(12-.055),3.32,-107.5,.03,.028,30)}
+ // ── era columns
+ const plan=[['Re:Scene',2],['SCENEDROME',2],['Glow Up',2],['Dearest',2],['lip bomb',2],['Runaway',2],['Pretty Girl',2],['PULSE',2],['1000 DAYS',1],['SPECIAL',1]];
+ const pitch=1.70,z0=-93.9;
+ let col=0;
+ for(const [sec,cols] of plan){
+  const list=ARCHIVE.filter(e=>e.sec===sec);
+  const zFirst=z0-col*pitch, zcSec=zFirst-(cols-1)*pitch/2;
+  arcBanner(g,sec,list.length,zcSec-.81);
+  pool(g,0,zFirst-.2,6.0,2.6,0xffe1b0,.33);
+  list.forEach((e,k)=>{
+   const ORD=[0,1,2,3,4,5,7,8,6,9];
+   const cc=col+Math.floor(k/10), slot=ORD[k%10], zz=z0-cc*pitch;
+   if(slot<3)arcFrame(g,e,-11.82,[2.1,4.2,6.3][slot],zz,PI/2,1.16,1.62,3.05);
+   else if(slot<6)arcFrame(g,e,11.82,[2.1,4.2,6.3][slot-3],zz,-PI/2,1.16,1.62,3.05);
+   else if(slot===6)arcFrame(g,e,-3.66,2.95,zz,-PI/2,1.18,1.85,2.85);
+   else if(slot===7)arcFrame(g,e,-3.14,2.95,zz,PI/2,1.18,1.85,2.85);
+   else if(slot===8)arcFrame(g,e,3.14,2.95,zz,-PI/2,1.18,1.85,2.85);
+   else arcFrame(g,e,3.66,2.95,zz,PI/2,1.18,1.85,2.85);
+  });
+  ARC.sections[sec]={jz:zcSec, zFirst, cols};
+  col+=cols;
+ }
+ ARC.sections['MEMBER']={jz:-80.5};
+ // ── gallery benches
+ bench(4,g,-7.4,-100,PI/2,0xd9c3b0,2.8); bench(4,g,7.4,-100,-PI/2,0xd9c3b0,2.8);
+ bench(4,g,-7.4,-114,PI/2,0xd9c3b0,2.8); bench(4,g,7.4,-114,-PI/2,0xd9c3b0,2.8);
+ // ── back wall: grand rosette emblem + archive typography (number from array length)
+ rosette(g,-123.6);
+ label(g,'1000 DAYS ARCHIVE',0,7.75,-125.6,4.8,.42,'#8a6a50',font,'italic');
+ label(g,'R E S C E N E',0,4.78,-125.5,6.6,.9,'#5f3a30',font);
+ label(g,'OFFICIAL PHOTO ARCHIVE',0,3.9,-125.5,5.2,.32,'#6e4a34',font,'italic');
+ label(g,'2024.03.26   —   2026.12.20',0,3.24,-125.5,4.4,.26,'#5f4130',sans);
+ label(g,'공식 포토 총 '+N+'장',0,2.44,-125.5,3.1,.42,'#4f3024',sans,'bold');
+ label(g,['단체','원이','리브','미나미','메이','제나'].map(m=>m+' '+(mc[m]||0)).join(' · '),0,1.66,-125.5,5.4,.22,'#5f4130',sans,'bold');
+ for(let s of [-1,1]){planter(g,s*8.6,-124.9,1.45);block(4,s*8.6,-124.9,1.6,1.6,3.0)}
+ pool(g,0,-120.5,9.5,8.5,0xffe6ba,.32);
+}
+function arcBanner(g,sec,count,z){
+ const meta=ARC_SUB[sec]||'';
+ const p=group(g,0,0,z);
+ box(p,cream,0,8.56,0,3.5,.64,.08,true);
+ box(p,gold,0,8.9,0,3.58,.035,.12);box(p,gold,0,8.22,0,3.58,.035,.12);
+ const line2=(meta?meta+' · ':'')+count+'장';
+ label(p,ARC_LABEL[sec]||sec,0,8.64,.07,3.1,.34,'#5f4130',font,'italic');
+ label(p,line2,0,8.375,.07,2.9,.19,'#8a6a4f',sans,'bold');
+ label(p,ARC_LABEL[sec]||sec,0,8.64,-.07,3.1,.34,'#5f4130',font,'italic',PI);
+ label(p,line2,0,8.375,-.07,2.9,.19,'#8a6a4f',sans,'bold',PI);
+ for(let s of [-1,1])drum(g,gold,s*1.45,9.45,z,.022,1.15);
+}
+function arcFrame(parent,e,x,y,z,ry,maxW,maxH,range){
+ const ar=clamp(e.aspect||.75,.55,1.75);
+ let w=maxW,h=w/ar; if(h>maxH){h=maxH;w=h*ar}
+ const p=group(parent,x,y,z,ry);
+ const pm=bind(framed(p,ARC.ph,w,h,gold,.065),()=>openArchive(e.i),e.title+' · 공식 사진',range);
+ pm.userData.arc=e.i;
+ const mem=e.mem[0]||'공식';
+ const cap=mem+' · '+(e.sec==='SPECIAL'?e.date.slice(2,7).replace('-','.'):e.date.slice(2).replace(/-/g,'.'));
+ label(p,cap,0,-h/2-.16,.022,min(w+.1,1.44),.13,'#7a5a42',sans,'bold');
+ const wp=pm.getWorldPosition(v()), wn=v(0,0,1).transformDirection(pm.matrixWorld);
+ ARC.planes[e.i]={mesh:pm,e,x:wp.x,y:wp.y,z:wp.z,nx:wn.x,nz:wn.z,ry,w,h,loaded:false,loading:false,queued:false,failed:false,mat:null,tex:null};
+}
+// ── distance-based lazy loading of 3D frame thumbnails
+function arcTick(){
+ if(!started||!built||!ARC.ph)return;
+ if(room!==4){ if(ARC.nloaded){for(const p of ARC.planes) if(p&&p.loaded)arcUnload(p)} return }
+ const a=avatar.position, MAX=48, LOAD=20, KEEP=24, KEEPN=56;
+ const arr=[];
+ for(const p of ARC.planes){ if(!p||p.failed)continue; const dx=p.x-a.x,dz=p.z-a.z; if(dx*p.nx+dz*p.nz>-0.5)continue; arr.push([dx*dx+dz*dz,p]) }
+ arr.sort((u,v)=>u[0]-v[0]);
+ const want=new Set(), keep=new Set();
+ for(const [d2,p] of arr){
+  if(keep.size<KEEPN && d2<KEEP*KEEP)keep.add(p);
+  if(want.size<MAX && d2<LOAD*LOAD)want.add(p);
+ }
+ // unload what is not in the nearby keep set
+ for(const p of ARC.planes){ if(p&&p.loaded&&!keep.has(p))arcUnload(p) }
+ // drop queued entries that are no longer wanted
+ for(const p of ARC.planes){ if(p&&p.queued&&!p.loading&&!want.has(p))p.queued=false }
+ ARC.queue=ARC.queue.filter(p=>p.queued&&want.has(p)&&!p.loaded&&!p.loading);
+ for(const p of want){ if(!p.loaded&&!p.loading&&!p.queued){p.queued=true;ARC.queue.push(p)} }
+ while(ARC.loading<3&&ARC.queue.length&&ARC.nloaded<MAX+8){
+  const p=ARC.queue.shift(); if(!p||p.loaded||p.loading||p.failed)continue; arcLoad(p)
+ }
+}
+function arcLoad(p){
+ p.loading=true;ARC.loading++;
+ const img=new Image();
+ img.onload=()=>{
+  p.loading=false;ARC.loading--;
+  if(!p.mesh||!p.mesh.parent){p.queued=false;return}
+  const m=art(img); p.mat=m; p.tex=m.map; p.mesh.material=m; p.loaded=true; ARC.nloaded++;
+  const on=ARC.filter==='all'||p.e.mem.includes(ARC.filter); m.color.setScalar(on?1:.2);
+ };
+ img.onerror=()=>{p.loading=false;ARC.loading--;p.failed=true;p.queued=false};
+ img.src=p.e.thumb;
+}
+function arcUnload(p){
+ if(!p.loaded)return;
+ p.mesh.material=(ARC.filter==='all'||p.e.mem.includes(ARC.filter))?ARC.ph:ARC.phDim;
+ if(p.tex)p.tex.dispose(); if(p.mat)p.mat.dispose();
+ p.mat=null;p.tex=null;p.loaded=false;p.queued=false;ARC.nloaded--;
+}
+function arcApplyTone(){
+ const f=ARC.filter;
+ for(const p of ARC.planes){ if(!p)continue;
+  const on=f==='all'||p.e.mem.includes(f);
+  if(p.loaded&&p.mat)p.mat.color.setScalar(on?1:.2);
+  else if(!p.loaded&&!p.loading)p.mesh.material=on?ARC.ph:ARC.phDim;
+ }
+}
+function placePav(){
+ const pv=$('pav'), tp=$('top'); if(!pv)return;
+ const b=tp?tp.getBoundingClientRect().bottom:70;
+ pv.style.top=Math.round(Math.max(8,b+6))+'px';
+}
+function pavEnter(i,entered){
+ const on=i===4, box=$('pav'); if(!box)return;
+ box.hidden=!on; document.body.classList.toggle('room4',on);
+ if(on){
+  if($('pavTotal'))$('pavTotal').textContent=ARCHIVE.length;
+  placePav();
+  if(entered){
+   const d=document.createElement('div');d.id='arcSplash';
+   d.innerHTML='<b>OFFICIAL PHOTO ARCHIVE</b><span>1000 DAYS · 공식 포토 '+ARCHIVE.length+'장</span>';
+   document.body.appendChild(d); setTimeout(()=>d.remove(),2700);
+  }
+  arcTick();
+ }
+}
+function setPavFilter(v){
+ ARC.filter=v;
+ document.querySelectorAll('#pavBar [data-pf]').forEach(x=>x.classList.toggle('on',x.dataset.pf===v));
+ const n=(v==='all'?ARCHIVE:ARCHIVE.filter(e=>e.mem.includes(v))).length;
+ $('pavInfo').innerHTML=v==='all'?'1000 DAYS ARCHIVE · 공식 포토 <b>'+ARCHIVE.length+'</b>장':v+' · <b>'+n+'</b>장 강조';
+ arcApplyTone();
+ toast(v==='all'?'전체 '+ARCHIVE.length+'장을 보여드려요':v+' · '+n+'장을 밝게 강조했어요 · ▶ 슬라이드쇼');
+}
+function startSlideshow(){
+ const list=(ARC.filter==='all'?ARCHIVE:ARCHIVE.filter(e=>e.mem.includes(ARC.filter))).map(e=>e.i);
+ if(!list.length)return;
+ openArchive(list[0],list);
+}
+function jumpToEra(sec){
+ if(!started)return; const s=ARC.sections[sec]; if(!s)return;
+ cancelInput();stand();gesture='';
+ avatar.position.set(0,0,s.jz); avatar.rotation.y=PI;
+ yaw=yawT=0;pitch=pitchT=.15;yawVel=pitchVel=0;zoom=3.85;
+ changeRoom(4);updateCamera();nearby();
+ toast((ARC_LABEL[sec]||sec)+' 구역으로 이동했어요');
+}
+function openArchive(i,list){
+ const base=list||(ARC.filter==='all'?ARCHIVE.map(e=>e.i):ARCHIVE.filter(e=>e.mem.includes(ARC.filter)).map(e=>e.i));
+ if(!base.length)return;
+ let pos=base.indexOf(i); if(pos<0){pos=0;i=base[0]}
+ arcList=base;arcPos=pos;arcView=i;renderArchive();
+}
+const escHtml=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderArchive(){
+ const e=ARCHIVE[arcView]; if(!e)return;
+ const sec=ARC_LABEL[e.sec]||e.sec;
+ show(`<div class="art"><img alt="${escHtml(e.title)} 공식 사진" id="still"><div class="pad">
+  <div class="kicker">OFFICIAL PHOTO ARCHIVE　/　${escHtml(sec)}</div>
+  <h2>${escHtml(e.title)}</h2>
+  <small>${escHtml(e.date)}　·　${e.mem.map(escHtml).join(' · ')}</small>
+  ${e.caption?`<p>${escHtml(e.caption)}</p>`:''}
+  <small>${escHtml(e.src)} · <a href="${e.srcUrl}" target="_blank" rel="noopener noreferrer">원본 게시물 보기 ↗</a></small>
+  <div class="arcnav"><button type="button" class="pill" data-arc="-1">‹ 이전</button><span>${arcPos+1} / ${arcList.length}</span><button type="button" class="pill" data-arc="1">다음 ›</button></div>
+  <hr><small>4관 포토 아카이브 · 공식 사진 ${ARCHIVE.length}장 중 · 키보드 ← → 로 넘기기</small></div></div>`);
+ const im=$('still'); im.src=e.full; fitStill();
+ const n=arcList.length;
+ if(n>1)[1,-1].forEach(d=>{const j=arcList[(arcPos+d+n)%n];if(j!==arcView){const pre=new Image();pre.src=ARCHIVE[j].full}})
+}
+function arcStep(d){
+ if(arcView==null||arcList.length<2)return;
+ arcPos=(arcPos+d+arcList.length)%arcList.length; arcView=arcList[arcPos]; renderArchive();
+}
+
 let photoLabel,yaw=0,pitch=.115,yawT=0,pitchT=.115,yawVel=0,pitchVel=0,zoom=3.85,camZoom=3.85,gesture='',gestureTime=0,seat=null,stride=0,motion=0,elapsed=0,path=[],vel={x:0,z:0},joy={x:0,y:0,tx:0,ty:0,strength:1,id:null},drag=null,nearest=null,hovered=null,touchAt=0,cinemaTime=0,selfBunny=null,hoverHalo=null,petalMesh=null,heartTex=null,built=false,introT=0,glLost=false,glTimer=0;
 const camFocus=v(0,1.66,3.9),petalData=[],hearts=[],ripples=[];
 const BUNNY_MOODS=['설렘','싱그러움','따뜻함','맑음','두근두근','행복','청량','몽환'];
@@ -1615,51 +1931,53 @@ function lights(){
 }
 function relight(i){
  const night=i===2,z=(bounds[i]+bounds[i+1])/2,h=height[i],L=bounds[i]-bounds[i+1];
- scene.background=new T.Color([0xfcece3,0xf6e7d2,0x1a1430,0xf5f4dd][i]);
- scene.fog=new T.Fog(scene.background,[15.5,17,11,14][i],[45,48,37,45][i]);
- hemi.intensity=[.60,.62,.21,.66][i];
- hemi.color.set([0xfff1e6,0xfff3e2,0xb9a4ff,0xfffce9][i]);
- ambient.intensity=[.17,.175,.08,.2][i];
+ scene.background=new T.Color([0xfcece3,0xf6e7d2,0x1a1430,0xf5f4dd,0xfbf3ea][i]);
+ scene.fog=new T.Fog(scene.background,[15.5,17,11,14,26][i],[45,48,37,45,86][i]);
+ hemi.intensity=[.60,.62,.21,.66,.72][i];
+ hemi.color.set([0xfff1e6,0xfff3e2,0xb9a4ff,0xfffce9,0xfff8ee][i]);
+ ambient.intensity=[.17,.175,.08,.2,.2][i];
  tracker.color.set(night?0xd7bcff:0xffebde);tracker.intensity=night?1.72:1.18;
- spot.position.set(i===3?2:1,h-.26,z+1.49);spot.target.position.set(0,0,z);
- spot.intensity=[2.72,1.42,2.08,3.3][i];spot.color.set([0xffd9b0,0xffeab8,0xc47eff,0xfff1b6][i]);
+ spot.position.set(i===4?0:i===3?2:1,h-.26,z+1.49);spot.target.position.set(0,0,z);
+ spot.intensity=[2.72,1.42,2.08,3.3,2.6][i];spot.color.set([0xffd9b0,0xffeab8,0xc47eff,0xfff1b6,0xfff0da][i]);
  lamps.forEach((l,k)=>{
-  let s=k?1:-1;l.color.set(night?(k?0x8f63ff:0xff5fd0):i===3?0xe4ffdc:0xffd8b4);
+  let s=k?1:-1;l.color.set(night?(k?0x8f63ff:0xff5fd0):i===4?0xfff0d6:i===3?0xe4ffdc:0xffd8b4);
   l.position.set((wide[i]-3.8)*s,h-.36,z+1.33);l.target.position.set(wide[i]*s,1,z);
-  l.intensity=night?(k?3.05:3.35):i===3?1.52:i===1?1.38:1.48
+  l.intensity=night?(k?3.05:3.35):i===4?1.62:i===3?1.52:i===1?1.38:1.48
  });
  if(accentA&&accentB){
   const conf=[
    [0xffd3a2,1.0,[0,5.4,z+2.4,17],0xffbdd4,.6,[0,3.1,z-3.6,15]],
    [0xffdfa8,.95,[0,4.4,z+5.4,17],0xffedd0,.8,[0,4.2,z-6.2,17]],
    [0xa45dff,1.75,[0,4.5,z+5.6,18],0xff4fb8,1.25,[-4.4,3.3,z-4.6,17]],
-   [0xfff1ad,1.35,[0,5.6,z-.6,18],0xbdeec6,.7,[0,2.5,z+6.4,16]]
+   [0xfff1ad,1.35,[0,5.6,z-.6,18],0xbdeec6,.7,[0,2.5,z+6.4,16]],
+   [0xffe7c4,1.2,[0,7.4,z+10,26],0xffd8e8,.85,[0,5,z-10,28]]
   ][i];
   accentA.color.setHex(conf[0]);accentA.intensity=conf[1];accentA.position.set(conf[2][0],conf[2][1],conf[2][2]);accentA.distance=conf[2][3];
   accentB.color.setHex(conf[3]);accentB.intensity=conf[4];accentB.position.set(conf[5][0],conf[5][1],conf[5][2]);accentB.distance=conf[5][3]
  }
- document.documentElement.style.setProperty('--accent',['#c9a25c','#c7a15f','#a98cf0','#a4c79a'][i]);
+ document.documentElement.style.setProperty('--accent',['#c9a25c','#c7a15f','#a98cf0','#a4c79a','#c9a467'][i]);
  groups.forEach((g,j)=>g.visible=abs(i-j)<=1)
 }
-function where(z){return z<-56?3:z<-32?2:z<-12?1:0}
+function where(z){return z<-78?4:z<-56?3:z<-32?2:z<-12?1:0}
 function changeRoom(i,announce=true){
  const changed=room!==i;room=i;lastReflection=-10;relight(i);
  const wh=$('where');wh.textContent=rooms[i];wh.classList.remove('pop');void wh.offsetWidth;wh.classList.add('pop');
  document.querySelectorAll('nav button').forEach((b,k)=>b.classList.toggle('on',i===k+1));
  if(announce&&changed){
   const fl=$('flash');fl.style.transition='opacity .06s ease';
-  fl.style.background=['radial-gradient(circle at 50% 55%,#fff4e4,#f6d6de)','radial-gradient(circle at 50% 55%,#fff3d8,#e8c89c)','radial-gradient(circle at 50% 55%,#3d2b63,#120b22)','radial-gradient(circle at 50% 55%,#fcffe7,#d5ecd2)'][i];
+  fl.style.background=['radial-gradient(circle at 50% 55%,#fff4e4,#f6d6de)','radial-gradient(circle at 50% 55%,#fff3d8,#e8c89c)','radial-gradient(circle at 50% 55%,#3d2b63,#120b22)','radial-gradient(circle at 50% 55%,#fcffe7,#d5ecd2)','radial-gradient(circle at 50% 55%,#fffaf0,#efdcc6)'][i];
   fl.style.opacity=.6;setTimeout(()=>{fl.style.transition='opacity .55s ease';fl.style.opacity=0},110);
   toast((i?i+'관  ·  ':'')+halls[i])
  }
+ if(typeof pavEnter==='function')pavEnter(i,changed)
 }
 function jump(i,announce=true){
  cancelInput();stand();gesture='';let [x,z]=spawn[i];avatar.position.set(x,0,z);avatar.rotation.y=PI;
- yaw=yawT=0;pitch=pitchT=[.106,.157,.14,.13][i];yawVel=pitchVel=0;zoom=3.85;
+ yaw=yawT=0;pitch=pitchT=[.106,.157,.14,.13,.118][i];yawVel=pitchVel=0;zoom=3.85;
  changeRoom(i,announce);updateCamera();nearby()
 }
 function free(x,z,r=.32){
- if(!Number.isFinite(x+z)||z>8-r||z<-78+r||abs(x)>wide[where(z)]-r)return false;
+ if(!Number.isFinite(x+z)||z>8-r||z<bounds[5]+r||abs(x)>wide[where(z)]-r)return false;
  for(let b of solids)if(b.walk&&z>b.min.z-r&&z<b.max.z+r&&x>b.min.x-r&&x<b.max.x+r)return false;
  return true
 }
@@ -1675,7 +1993,7 @@ function clearPath(a,b){
 function route(a,b){
  if(!free(b.x,b.z))return [];
  if(clearPath(a,b))return [b];
- const step=.32,N=59,M=272,idx=p=>Math.round((p.z+78)/step)*N+Math.round((p.x+9.28)/step),pt=k=>({x:(k%N)*step-9.28,z:Math.floor(k/N)*step-78});
+ const step=.32,N=78,M=432,idx=p=>Math.round((p.z+126.24)/step)*N+Math.round((p.x+12.48)/step),pt=k=>({x:(k%N)*step-12.48,z:Math.floor(k/N)*step-126.24});
  let start=idx(a),prev=new Int32Array(N*M).fill(-1),queue=[start];prev[start]=start;
  for(let head=0;head<queue.length;head++){
  let k=queue[head],u=k===start?a:pt(k);
@@ -1892,6 +2210,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Tab'){
  let list=[...$('dialog').querySelectorAll('button,textarea,a')],a=list[0],b=list[list.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}
  }
+ if(arcView!=null&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){e.preventDefault();arcStep(e.code==='ArrowRight'?1:-1);return}
  return
  }
  if(!started)return;
@@ -1932,8 +2251,8 @@ surface.addEventListener('dblclick',e=>{
 });
 function mapDraw(){
  if(coarse||hiddenUI)return;
- let c=$('plan').getContext('2d'),scale=4.6,cx=94,p=avatar.position,Y=z=>112+(z-(bounds[room]+bounds[room+1])/2)*scale;
- const pal=[['#fbf3fb','#fffdf9','#8d6bb0','#e7d8f3','#7c43b5'],['#fbf4e8','#fffaf0','#a8843f','#efe0c4','#a8792f'],['#1c1633','#2b2248','#b79cff','#4a3d6e','#e4d2ff'],['#ecf6e8','#fbfff7','#5e9a6d','#d3e8d4','#4e8a5e']][room];
+ let c=$('plan').getContext('2d'),scale=min(4.6,196/(bounds[room]-bounds[room+1])),cx=94,p=avatar.position,Y=z=>112+(z-(bounds[room]+bounds[room+1])/2)*scale;
+ const pal=[['#fbf3fb','#fffdf9','#8d6bb0','#e7d8f3','#7c43b5'],['#fbf4e8','#fffaf0','#a8843f','#efe0c4','#a8792f'],['#1c1633','#2b2248','#b79cff','#4a3d6e','#e4d2ff'],['#ecf6e8','#fbfff7','#5e9a6d','#d3e8d4','#4e8a5e'],['#fdf8f1','#fffdf8','#a98550','#ecdfc8','#a67c3d']][room];
  c.clearRect(0,0,188,216);
  const bg=c.createLinearGradient(0,0,0,216);bg.addColorStop(0,pal[0]);bg.addColorStop(1,pal[1]);c.fillStyle=bg;c.fillRect(0,0,188,216);
  c.fillStyle=pal[1];c.fillRect(cx-wide[room]*scale,Y(bounds[room+1]),wide[room]*2*scale,(bounds[room]-bounds[room+1])*scale);
@@ -1942,7 +2261,7 @@ function mapDraw(){
  for(let b of solids)if(b.hall===room&&b.walk)c.fillRect(cx+b.min.x*scale,Y(b.min.z),max(2,(b.max.x-b.min.x)*scale),max(2,(b.max.z-b.min.z)*scale));
  for(let o of interactive)if(o.userData.range>2.3){let w=o.getWorldPosition(v());if(where(w.z)===room){c.beginPath();c.arc(cx+w.x*scale,Y(w.z),2.1,0,TAU);c.fillStyle='#e0b45f';c.fill();c.strokeStyle='#fff8e8';c.lineWidth=.8;c.stroke()}}
  c.textAlign='center';c.textBaseline='middle';c.fillStyle=pal[2];c.font='700 10px Arial, "Malgun Gothic", sans-serif';
- c.fillText((room<3?'▲  '+rooms[room+1]:'BLOOM GARDEN'),94,14);
+ c.fillText((room<4?'▲  '+rooms[room+1]:'OFFICIAL PHOTO ARCHIVE'),94,14);
  c.fillText((room?'▼  '+rooms[room-1]:'LOBBY'),94,201);
  c.save();c.translate(cx+p.x*scale,Y(p.z));c.rotate(-yaw);
  const cone=c.createRadialGradient(0,0,0,0,0,30);cone.addColorStop(0,'rgba(200,160,255,.55)');cone.addColorStop(1,'rgba(200,160,255,0)');
@@ -1960,7 +2279,7 @@ function resize(reset=true){
  camera.fov=started?clamp(57+max(0,1.22-camera.aspect)*30,57,83):clamp(46+max(0,1.22-camera.aspect)*26,46,72);
  camera.updateProjectionMatrix()
 }
-window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!started)intro();if(built)resize()},120)});
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!started)intro();if(built)resize();if(typeof placePav==='function')placePav()},120)});
 function quality(ms){
  if(ms>250)return;avg=avg*.95+ms*.05;
  slow=avg>28?slow+1:0;fast=avg<18?fast+1:0;
@@ -1989,7 +2308,7 @@ function loop(now){
  if(groups[2].visible){cinemaTime+=dt;let n=Math.floor(cinemaTime/7)%movies.length;if(n!==activeMV){activeMV=n;mainScreen.material=movies[n].mat}}
  for(let g of spinners)g.rotation.y=elapsed*.085;
  ring.scale.setScalar(.9+.14*sin(elapsed*5));
- if(elapsed>uiTick){uiTick=elapsed+.12;nearby();mapDraw()}
+ if(elapsed>uiTick){uiTick=elapsed+.12;nearby();mapDraw();if(room===4||ARC.nloaded)arcTick()}
  reflections();renderer.render(scene,camera);quality(ms)
  }
  MULTI.frame(dt,now);
@@ -2128,7 +2447,7 @@ const MULTI=(()=>{
  }
 
  // ── presence ──
- function metaOf(o){const metas=o&&Array.isArray(o.metas)?o.metas:[];const m=metas[metas.length-1]||{};return {name:cleanName(m.name)||'리마인',room:clamp(+m.room|0,0,3)}}
+ function metaOf(o){const metas=o&&Array.isArray(o.metas)?o.metas:[];const m=metas[metas.length-1]||{};return {name:cleanName(m.name)||'리마인',room:clamp(+m.room|0,0,4)}}
  function onPresence(ev,p){
   if(ev==='presence_state'){
    presence.clear();for(const k in p)presence.set(k,metaOf(p[k]))
@@ -2168,7 +2487,7 @@ const MULTI=(()=>{
   const c=clamp(+p.c|0,0,BUNNY_PALETTES.length-1),b=buildBunny(BUNNY_PALETTES[c],false);
   const r={id:p.i,name:cleanName(p.n)||'리마인',color:c,bunny:b,root:b.root,figure:b.figure,hero:b.hero,canvas:null,tex:null,label:null,
    sit:false,gesture:'',gestureTime:0,lastG:'',motion:0,stride:Math.random()*6,speed:0,
-   x:+p.x,z:+p.z,rot:+p.y||0,tx:+p.x,tz:+p.z,tr:+p.y||0,room:clamp(+p.k|0,0,3),lastSeen:performance.now()};
+   x:+p.x,z:+p.z,rot:+p.y||0,tx:+p.x,tz:+p.z,tr:+p.y||0,room:clamp(+p.k|0,0,4),lastSeen:performance.now()};
   drawLabel(r);r.label=makeLabel(r);r.root.add(r.label);
   r.root.position.set(r.x,0,r.z);r.root.rotation.y=r.rot;if(!started)r.root.visible=false;
   remotes.set(p.i,r);return r
@@ -2185,7 +2504,7 @@ const MULTI=(()=>{
   if(!Number.isFinite(+p.x)||!Number.isFinite(+p.z))return;
   let r=remotes.get(p.i);
   if(!r){if(remotes.size>=MAX_PEERS)return;r=createRemote(p)}
-  r.lastSeen=performance.now();r.tx=+p.x;r.tz=+p.z;r.tr=+p.y||0;r.room=clamp(+p.k|0,0,3);
+  r.lastSeen=performance.now();r.tx=+p.x;r.tz=+p.z;r.tr=+p.y||0;r.room=clamp(+p.k|0,0,4);
   const nm=cleanName(p.n);if(nm&&nm!==r.name)setRemoteName(r,nm);
   const nc=clamp(+p.c|0,0,BUNNY_PALETTES.length-1);
   if(nc!==r.color){r.color=nc;recolorBunny(r.bunny,nc);drawLabel(r)}
@@ -2315,8 +2634,8 @@ function boot(){
  scene=new T.Scene();camera=new T.PerspectiveCamera(57,innerWidth/innerHeight,.045,92);raycaster=new T.Raycaster();
  let pmremGenerator=new T.PMREMGenerator(renderer);
  scene.environment=pmremGenerator.fromScene(new THREE.RoomEnvironment(), 0.04).texture;pmremGenerator.dispose();
- materials();world=group(scene);for(let i=0;i<4;i++){groups.push(group(world));shell(i)}
- lobby();archive();cinema();garden();groups.forEach(g=>{mergeLights(g);batch(g)});installReflections();
+ materials();world=group(scene);for(let i=0;i<5;i++){groups.push(group(world));shell(i)}
+ lobby();archive();cinema();garden();photoArchive();groups.forEach(g=>{mergeLights(g);batch(g)});installReflections();
  character();lights();motes=particles(320,false);scentCloud=particles(96,true);petalsInit();
  hoverHalo=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xffe2a6,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));
  hoverHalo.visible=false;scene.add(hoverHalo);
