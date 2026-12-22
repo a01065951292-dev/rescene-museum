@@ -67,6 +67,10 @@ nav button.on,.tools button.on{background:#594073;color:white}
 #status{display:flex;align-items:center;gap:10px}
 #record{min-height:54px;border-radius:30px;padding:0 15px;font:bold 13px Arial}
 #people{min-height:54px;border-radius:30px;padding:0 15px;font:bold 13px Arial;gap:7px}
+#fps{min-height:54px;border-radius:30px;padding:0 14px;font:bold 12px Arial;gap:6px}
+#fps svg{width:18px;height:18px}
+#fps.on{background:linear-gradient(150deg,#6c4b90,#4b316c);color:#fff;box-shadow:0 6px 18px #5a3e7844,inset 0 0 0 1.5px var(--gold-l)}
+body.fps-on #scene{cursor:none}
 #people.off{opacity:.86}
 #live{width:8px;height:8px;border-radius:50%;background:#c4b6d3;transition:background .3s,box-shadow .3s}
 #live.on{background:#35c98a;box-shadow:0 0 0 3px #35c98a38}
@@ -108,11 +112,11 @@ nav button.on,.tools button.on{background:#594073;color:white}
 #body h3{margin-top:19px;font-size:16px}
 #body small{font-size:13px;color:#715983}
 #body hr{margin:22px 0;border:0;border-bottom:1px solid var(--line)}
-#body img{display:block;width:100%}
+#body img{display:block;width:100%;height:auto;object-fit:contain;object-position:center;background:#f8f5fb}
 #body .art{display:grid;align-items:center;grid-template-columns:46% 54%}
 .art .pad{padding:32px}
 .art img{box-shadow:0 10px 36px #28163922}
-#body .movie{aspect-ratio:16/9;object-fit:cover;background:#2d1b42}
+#body .movie{aspect-ratio:16/9;object-fit:contain;background:#2d1b42}
 .pill{background:#eee6f5;margin:4px 4px 4px 0}
 #body .primary{margin-top:10px;min-height:48px}
 .catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin-top:14px}
@@ -124,7 +128,7 @@ textarea{background:#f8f3fb;border:1px solid var(--line);font-size:16px;width:10
 .note button{font-size:12px}
 @media(hover:hover){.tools button:hover,nav button:hover,.catalog button:hover,.pill:hover{background:#d9c7eb;color:#352546}}
 @media(pointer:coarse),(max-width:800px){
-#keys,#map{display:none}#joystick{display:flex}
+#keys,#map,#fps{display:none}#joystick{display:flex}
 .tools button{padding:0 5px;min-width:50px;min-height:56px}
 }
 @media(max-width:980px){
@@ -137,7 +141,7 @@ textarea{background:#f8f3fb;border:1px solid var(--line);font-size:16px;width:10
 h1{font-size:min(16.1vw,15vh)}h1 span{font-size:.88em}.subtitle{font-size:15px;margin-top:32px;letter-spacing:.015em}
 .itinerary{gap:3vw;font-size:9px;letter-spacing:.06em;bottom:5%}.itinerary i{display:block;text-align:center;margin:0 0 5px;font-size:15px}.itinerary b{width:4vw}
 #begin{min-width:205px;font-size:16px}
-#top{gap:8px}.home,#record,#people,.info{min-height:46px;height:46px;padding:0 11px}#people{gap:5px}.home{gap:3px}.home .brand{font-size:13px;gap:4px}.home .brand svg{width:23px}
+#top{gap:8px}.home,#record,#people,.info,#fps{min-height:46px;height:46px;padding:0 11px}#people{gap:5px}.home{gap:3px}.home .brand{font-size:13px;gap:4px}.home .brand svg{width:23px}
 #where{font-size:11px;padding-left:7px}.info span{display:none}#status{gap:5px}
 #record{font-size:12px;gap:5px}
 nav{padding:3px}nav button{gap:5px;padding:0 10px}
@@ -187,7 +191,7 @@ nav button.on span{opacity:.9;color:#f6e7c2}
 .pill{background:linear-gradient(150deg,#f4ecfb,#ece0f8);border:1px solid #d9c7ea;transition:background .2s,box-shadow .2s,transform .2s}
 @media(hover:hover){.pill:hover{background:linear-gradient(150deg,#efe2fb,#e2d0f5);box-shadow:0 4px 14px #6c479b22,inset 0 0 0 1px #c9a25c55}}
 #body .art img,#body .movie{border-radius:14px;box-shadow:0 16px 44px #28163933}
-#body .art img{border:1px solid #fff}
+#body .art img{border:1px solid #fff;max-height:74dvh;object-fit:contain;object-position:center;background:#f8f5fb}
 .catalog button{border-radius:14px;background:linear-gradient(150deg,#f6f0fc,#efe6f8);transition:background .2s,box-shadow .2s,transform .18s}
 .catalog button.seen{background:linear-gradient(140deg,#5b3e7b,#8a66b3);box-shadow:inset 0 0 0 1px #f2deaa88}
 textarea{border-radius:16px;background:#fcf9ff;border:1px solid #dccbea}
@@ -251,7 +255,7 @@ textarea{border-radius:16px;background:#fcf9ff;border:1px solid #dccbea}
  <nav class="glass">
  <button data-go="1"><span>1관</span>아카이브</button><button data-go="2"><span>2관</span>시네마</button><button data-go="3"><span>3관</span>블룸가든</button>
  </nav>
- <div id="status"><button class="glass" id="people" title="함께 관람 중인 리마인 보기" aria-label="함께 관람 중인 리마인 보기"><i id="live"></i><span aria-hidden="true">👥</span><span id="peopleCount">1</span></button><button class="glass" id="record" aria-label="관람 기록"><i id="dial"></i><span id="pct">0%</span></button><button class="info glass" data-help><svg><use href="#info"/></svg><span>안내</span></button></div>
+ <div id="status"><button class="glass" id="fps" title="시점 고정 (FPS) · 마우스로 둘러보기 · Esc 해제" aria-label="시점 고정 FPS 모드"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg><span>시점 고정</span></button><button class="glass" id="people" title="함께 관람 중인 리마인 보기" aria-label="함께 관람 중인 리마인 보기"><i id="live"></i><span aria-hidden="true">👥</span><span id="peopleCount">1</span></button><button class="glass" id="record" aria-label="관람 기록"><i id="dial"></i><span id="pct">0%</span></button><button class="info glass" data-help><svg><use href="#info"/></svg><span>안내</span></button></div>
  </header>
  <section id="left"><button id="map" class="glass"><canvas width="188" height="216" id="plan"></canvas>전시 지도</button><div id="keys">WASD · 방향키 · 바닥 클릭 이동<br>드래그 회전 · 휠 줌 · Shift 빠르게 · P 포토</div><div id="joystick"><div id="knob"></div></div></section>
  <div class="tools glass">
@@ -279,7 +283,7 @@ textarea{border-radius:16px;background:#fcf9ff;border:1px solid #dccbea}
 <div class="eyebrow">ANNIVERSARY EXHIBITION</div>
 <h1>RESCENE<span><svg><use href="#star"/></svg>1000 Days<svg><use href="#star"/></svg></span></h1>
 <p class="subtitle" aria-label="향기로 기억하는 천 개의 장면 — 2024.03.26 ~ 2026.12.20">향기로 기억하는 천 개의 장면</p><p class="date">2024.03.26 &nbsp;~&nbsp; 2026.12.20</p>
-<p class="livecount" id="visitLine" aria-live="polite"><span class="lcd" id="visitDot"></span><span>지금 <b id="nowCount">1</b>명이 관람하고 있어요</span><i>·</i><span id="totalWrap">지금까지 <b id="totalCount">…</b>명이 다녀갔어요</span></p>
+<p class="livecount" id="visitLine" aria-live="polite"><span class="lcd" id="visitDot"></span><span>지금 <b id="nowCount">1</b>명이 관람하고 있어요</span><span id="totalWrap" hidden><i>·</i><span>지금까지 <b id="totalCount">…</b>명이 다녀갔어요</span></span></p>
 <button id="begin">💜 관람 시작 <svg><use href="#arrow"/></svg></button>
 </div>
 <div class="itinerary"><span><i>01</i>THE ARCHIVE</span><b></b><span><i>02</i>SCENT CINEMA</span><b></b><span><i>03</i>BLOOM GARDEN</span></div>
@@ -525,6 +529,8 @@ const events=[
  ['NOTES : BLOOMING','첫 단독 콘서트','리센느 데뷔 첫 단독 콘서트 〈NOTES : BLOOMING〉','2027.02.19 ~ 21 · 서울','<b>서울</b>　2027.02.19(금) ~ 21(일)<br>올림픽공원 올림픽홀 · 3회 전석 매진 (예매 오픈 5분 만)<br><br><b>추가 공연</b>　대전 · 광주 · 부산<br>2026.12.14 공식 확정 · 공연장과 세부 일정은 추후 공지<br><br>예매 · 쿠팡플레이 앱','#386e56','posterBloom','공식 포스터 · 제공 쿠팡플레이 · 더뮤즈엔터테인먼트','']
 ].map(([name,type,desc,date,detail,color,pkey,credit,link],i)=>({name,type,desc,date,detail,color,pkey,credit,link,key:'e'+i,i}));
 const works=[...albums,...movies,...events],rooms=['로비','아카이브','시네마','블룸가든'],halls=['RESCENE','THE ARCHIVE','SCENT CINEMA','BLOOM GARDEN'];
+const PHOTO_AR={g0:800/640,g1:720/900,g2:720/900,g3:900/599,g4:720/900,g5:720/900,g6:800/640,g7:900/841,yt1001:540/962};
+const arOf=(im,fb)=>im&&im.naturalWidth&&im.naturalHeight?im.naturalWidth/im.naturalHeight:fb;
 const no=i=>String(i+1).padStart(2,'0'),font='Georgia, "Times New Roman", "Noto Serif CJK KR", serif',sans='Arial,"Malgun Gothic",sans-serif';
 function write(c,str,x,y,size,color,f=font,limit=c.canvas.width*.92,style=''){
  c.font=style+' '+size+'px '+f;c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(str,x,y,limit)
@@ -594,9 +600,14 @@ let notes=read(bookKey,[]).map(gbNorm).filter(Boolean);
 let modal=false,previous,toastTimer,started=false,hiddenUI=false,room=0;
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2650)}
 function progress(){const n=Math.round(seen.size*100/works.length);$('pct').textContent=n+'%';$('dial').style.setProperty('--pct',n+'%')}
+function fitStill(){
+ const im=$('still');if(!im)return;
+ const apply=()=>{if(im.naturalWidth&&im.naturalHeight)im.style.aspectRatio=im.naturalWidth+' / '+im.naturalHeight;im.style.objectFit='contain';im.style.objectPosition='center'};
+ if(im.complete&&im.naturalWidth)apply();else im.addEventListener('load',apply,{once:true})
+}
 function show(html){
  if(!modal)previous=document.activeElement;
- modal=true;cancelInput();$('shade').hidden=false;$('body').innerHTML=html;$('dialog').scrollTop=0;$('close').focus({preventScroll:true});
+ modal=true;if(document.pointerLockElement)document.exitPointerLock();cancelInput();$('shade').hidden=false;$('body').innerHTML=html;$('dialog').scrollTop=0;$('close').focus({preventScroll:true});
 }
 function closeModal(){modal=false;$('shade').hidden=true;$('body').replaceChildren();previous?.focus?.({preventScroll:true})}
 $('close').onclick=closeModal;$('shade').onclick=e=>{if(e.target===$('shade'))closeModal()};
@@ -627,7 +638,7 @@ function visit(w){
  let a=albums[w.album];
  show(`<img class="movie" alt="${w.name} 공식 MV" id="still"><div class="pad"><div class="kicker">SCENT CINEMA　 /　 MV ${no(w.i)}</div><h2>${w.name}</h2><small>${w.date}　·　공식 MV</small><p>${a?'['+a.name+']의 '+w.name+' 뮤직비디오입니다. 시그니처 향은 '+a.scent+'입니다.':'데뷔에 앞서 공개한 프리싱글 YoYo의 뮤직비디오입니다.'}</p>
  <a class="primary" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=${w.id}">공식 유튜브에서 보기 ${linkIcon}</a><hr>${a?related(a):''}${back}</div>`);
- if(w.src.startsWith('data:image/'))$('still').src=w.src;else $('still').hidden=true;
+ if(w.src.startsWith('data:image/'))$('still').src=w.src;else $('still').hidden=true;fitStill();
  }else{
  let a=w.scent,ev=!a,src=ev?(PIC[w.pkey]?PIC[w.pkey].src:poster(w).toDataURL()):(w.im?w.im.src:cover(w).toDataURL());
  show(`<div class="art"><img alt="${w.name} ${ev?'공식 이미지':'공식 앨범 커버'}" id="still"><div class="pad">
@@ -636,7 +647,7 @@ function visit(w){
  <p>${w.desc}</p>${a?movies.filter(m=>m.album===w.i||w.i===0&&m.i===0).map(related).join(''):'<p>'+w.detail+'</p>'}
  ${ev&&w.link?`<a class="primary" target="_blank" rel="noopener noreferrer" href="${w.link}">공식 유튜브 라이브 보기 ${linkIcon}</a>`:''}
  <hr><small>${ev?(w.credit||''):'공식 앨범 커버 · Apple Music 아트워크 · ⓒ THE MUZE ENTERTAINMENT'}</small>${back}</div></div>`);
- $('still').src=src
+ $('still').src=src;fitStill()
  }
 }
 function photoVisit(p){
@@ -645,7 +656,7 @@ function photoVisit(p){
  <div class="kicker">RESCENE　 /　 OFFICIAL PHOTO ${no(p.i)}</div><h2>${p.name}</h2><small>${p.date}<br>${p.type}</small>
  <p>${p.desc}</p><small>${p.credit}</small>
  <hr>${back}</div></div>`);
- $('still').src=im.src
+ $('still').src=im.src;fitStill()
 }
 const SB_BASE='https://ivfrdmxflxsgaagwsfyo.supabase.co',SB_KEY='sb_publishable_henbel4TkcZv2CQwPrS4Ag_JnIy8r7w';
 const VISIT_LOCAL='rescene_museum_visit_local_v1',VISIT_SESS='rescene_museum_visit_sess_v1';
@@ -657,16 +668,23 @@ function applyPalette(c){
  if(avatar)spawnRipple(avatar.position.x,avatar.position.z,.8);
  toast('오늘의 기분 · '+BUNNY_PALETTES[c].name+' ('+BUNNY_MOODS[c]+')')
 }
+let visitServerTotal=null;
 function visitShowTotal(n,server){
- const el=$('totalCount');if(el)el.textContent=Number(n).toLocaleString('ko-KR');
- window.__visitTotal={total:+n,server:!!server};
- const wrap=$('totalWrap');if(wrap)wrap.hidden=false
+ const wrap=$('totalWrap');
+ // Remote museum_visits table not ready: never show the local fallback count (it can be below the live presence).
+ if(!server||!Number.isFinite(+n)){visitServerTotal=null;if(wrap)wrap.hidden=true;window.__visitTotal={total:null,server:false};return}
+ const now=typeof MULTI!=='undefined'&&MULTI.info?MULTI.info.total:1;
+ visitServerTotal=Math.max(+n,now);
+ const el=$('totalCount');if(el)el.textContent=visitServerTotal.toLocaleString('ko-KR');
+ window.__visitTotal={total:visitServerTotal,server:true};
+ if(wrap)wrap.hidden=false
 }
 function updateNowCount(){
  const connected=typeof MULTI!=='undefined'&&MULTI.info&&MULTI.info.connected;
  const n=typeof MULTI!=='undefined'&&MULTI.info?MULTI.info.total:1;
  const el=$('nowCount');if(el)el.textContent=n;
- const dot=$('visitDot');if(dot)dot.classList.toggle('on',!!connected)
+ const dot=$('visitDot');if(dot)dot.classList.toggle('on',!!connected);
+ if(visitServerTotal!==null&&n>visitServerTotal){visitServerTotal=n;const tot=$('totalCount');if(tot)tot.textContent=n.toLocaleString('ko-KR');if(window.__visitTotal)window.__visitTotal.total=n}
 }
 function initVisitCounter(){
  if(visitDone)return;visitDone=true;updateNowCount();
@@ -675,7 +693,7 @@ function initVisitCounter(){
  if(!sess){local+=1;try{sessionStorage.setItem(VISIT_SESS,'1');localStorage.setItem(VISIT_LOCAL,String(local))}catch(e){}}
  const localHost=location.protocol==='file:'||/^(localhost|127\.|0\.0\.0\.0|\[::1\])$/.test(location.hostname);
  const forceRemote=/[?&]visits=remote/.test(location.search);
- if(localHost&&!forceRemote){visitShowTotal(local,false);return}
+ if(localHost&&!forceRemote){visitShowTotal(0,false);return}
  const H={apikey:SB_KEY,Authorization:'Bearer '+SB_KEY};
  const readRemote=()=>fetch(SB_BASE+'/rest/v1/museum_visits?id=eq.1&select=count',{headers:H,cache:'no-store'})
   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
@@ -683,9 +701,9 @@ function initVisitCounter(){
  const bumpRemote=()=>fetch(SB_BASE+'/rest/v1/rpc/museum_visit_increment',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},H),body:'{}'})
   .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
   .then(v=>{const n=typeof v==='number'?v:Array.isArray(v)?+v[0]:NaN;if(!Number.isFinite(n))throw new Error('bad value');return n});
- (sess?readRemote():bumpRemote().catch(()=>readRemote()))
+ (sess?readRemote():bumpRemote().catch(err=>{if(/404/.test(String(err&&err.message)))throw err;return readRemote()}))
   .then(n=>visitShowTotal(n,true))
-  .catch(()=>visitShowTotal(local,false))
+  .catch(()=>visitShowTotal(0,false))
 }
 const GB_URL='https://ivfrdmxflxsgaagwsfyo.supabase.co/rest/v1/museum_guestbook'
 ,GB_KEY='sb_publishable_henbel4TkcZv2CQwPrS4Ag_JnIy8r7w',GB_SELECT='select=id,nickname,message,created_at&order=created_at.desc&limit=100';
@@ -1078,9 +1096,9 @@ function lobby(){
  for(let r of [3.36,3.46,4.64])hoop(g,gold,0,.017,z,r,.014);
  for(let s of [-1,1]){
  let arc=hoop(g,rose,s*.28,1.19,z-.45,4.59,.032,false,PI);arc.scale.y=1.05;
- flower(g,4.22*s,1.04,z+.28,1.45,petalPink,1.03,s*.36);flower(g,s*3.61,.52,z+.78,.81,white,1.1);
- flower(g,s*2.52,.64,z+1.59,.68,petalPink,.98);
- block(0,4.2*s,z+.4,2.4,2.25,2.5);
+ flower(g,5.05*s,1.04,z+.28,1.3,petalPink,1.03,s*.36);flower(g,s*4.7,.46,z+1.1,.78,white,1.1);
+ flower(g,s*4.05,.42,z+2.1,.62,petalPink,.98);
+ block(0,4.75*s,z+.4,2.4,2.25,2.5);
  for(let j=0;j<3;j++){
  let a=j*.63+1.06,xx=s*(3.6+sin(a)),yy=2.32+j*.93;
  let o=mesh(g,shared('petal',petalGeometry),j%2?rose:petalPink,xx,yy,z);o.rotation.set(.3,j*.64,s*(j*.6-.38));o.scale.setScalar(.83-j*.12)
@@ -1103,16 +1121,16 @@ function lobby(){
  hoop(p,gold,0,5.14,.2,1.43,.039,false,PI);curtain(p,-1.62,.26,6.8,.77,0xe4b1be);
  pool(g,6*s,zz,4.6,3.9,0xffe4b3,.54);
  if(k===1){
- let ph=photos[s>0?7:6],im=PIC[ph.pic],ar=(im.naturalWidth||im.width||1)/(im.naturalHeight||im.height||1)||1.25;
+ let ph=photos[s>0?7:6],im=PIC[ph.pic],ar=arOf(im,PHOTO_AR[ph.pic]||1.25);
  let fw=1.7,fh=fw/ar,fg=group(p,0,2.86,.29);
  bind(framed(fg,art(im),fw,fh),()=>photoVisit(ph),ph.name+' 공식 사진',3.7);
- label(p,ph.name+'  ·  '+ph.date,0,2.86+fh/2+.26,.17,fw+.7,.24,'#6b3e57',sans)
+ label(p,ph.name+'  ·  '+ph.date,0,2.86+fh/2+.26,.27,fw+.7,.24,'#6b3e57',sans)
  }
  }
  for(let x of [3.15,6.1]){curtain(g,x*s,-11.67,7.75,2.66,0xe3aaba);column(g,x*s,-11.2,8,.29);block(0,s*x,-11.19,1,1.04,8)}
  }
- label(g,'R E S C E N E',0,4.93,z-.23,5.7,.77,'#704354',font);
- label(g,'2 0 2 4 . 0 3 . 2 6     —     2 0 2 6 . 1 2 . 2 0',0,4.36,z-.23,4.2,.26,'#865263',sans);
+ label(g,'R E S C E N E',0,5.32,z-.23,5.7,.77,'#704354',font);
+ label(g,'2 0 2 4 . 0 3 . 2 6     —     2 0 2 6 . 1 2 . 2 0',0,4.61,z-.23,4.2,.26,'#865263',sans);
  label(g,'D  A  Y  S',0,.35,z+3.13,1.78,.28,'#6f4744');
  chandelier(g,0,7.13,-3.9,2.45,.87);
  for(let j=0;j<3;j++)hoop(g,j%2?strip:gold,0,7.89,z,3.56+j*.12,.043);
@@ -1178,12 +1196,12 @@ function archive(){
  pool(g,x*.75,z,2.35,3.1,0xffdc9d,.33)
  });
  // Official group photos on the back wall flanks (chronological, left to right).
- [-4.08,-2.53,2.53,4.08].forEach((x,k)=>{
- let ph=photos[k],im=PIC[ph.pic],ar=(im.naturalWidth||im.width||1)/(im.naturalHeight||im.height||1)||1.25;
- let fw=1.42,fh=fw/ar,fg=group(g,x,1.98,-31.70);
+ [-3.80,-2.48,2.48,3.80].forEach((x,k)=>{
+ let ph=photos[k],im=PIC[ph.pic],ar=arOf(im,PHOTO_AR[ph.pic]||1.25);
+ let fw=1.28,fh=fw/ar,fg=group(g,x,1.98,-31.70);
  bind(framed(fg,art(im),fw,fh),()=>photoVisit(ph),ph.name+' 공식 사진',3.4);
- label(g,ph.name,x,1.98-fh/2-.23,-31.66,fw+.6,.24,'#4b302a',sans,'bold');
- label(g,ph.date,x,1.98-fh/2-.47,-31.66,fw*.9,.18,'#7d6547',sans);
+ label(g,ph.name,x,1.98-fh/2-.23,-31.66,fw+.02,.24,'#4b302a',sans,'bold');
+ label(g,ph.date,x,1.98-fh/2-.47,-31.66,fw*.8,.18,'#7d6547',sans);
  pool(g,x*.8,-30.8,2.1,2.4,0xffdc9d,.3)
  });
  for(let j=0;j<4;j++){
@@ -1279,24 +1297,24 @@ function garden(){
  let [x,Z,a]=walls[i],p=group(g,x,1.65,Z,a);
  block(3,x,Z,.23,5.09,5.4).display=true;
  let m=pbr([0xe3d9eb,0xf3d2dc][i],.8);wallBase(p,m);
- let pim=poster(e),ar=((pim.naturalWidth||pim.width||1)/(pim.naturalHeight||pim.height||1))||.75,
+ let pim=poster(e),ar=arOf(pim,e.pkey==='yt1000'?960/540:.75),
  fw=ar<1?1.8:min(2.4,2.1*ar),fh=fw/ar;
  bind(framed(p,art(pim),fw,fh),()=>visit(e),e.name,3.4);
  label(p,e.name,0,2.32,.048,4.65,.61,e.color);
  label(p,e.type,0,fh>1.9?1.64:1.18,.048,4.14,.28,'#442736',sans);
- for(let s of [-1,1])flower(p,s*1.68,.08,.09,.53,i===1?petalPink:white,1.47);
+ for(let s of [-1,1])flower(p,s*2.32,-1.36,.09,.26,i===1?petalPink:white,1.47);
  pool(g,x*.84,Z,3.25,4.22,0xffdfb3,.61)
  });
  // Official group photos along the BLOOM GARDEN walls.
  const photoWall=(x,Z,a,ph,color)=>{
  let p=group(g,x,1.65,Z,a);block(3,x,Z,.23,5.09,5.4).display=true;
  wallBase(p,pbr(color,.8));
- let im=PIC[ph.pic],ar=(im.naturalWidth||im.width||1)/(im.naturalHeight||im.height||1)||.8,
+ let im=PIC[ph.pic],ar=arOf(im,PHOTO_AR[ph.pic]||.8),
  fw=ar<1?1.92:2.4,fh=fw/ar;
  bind(framed(p,art(im),fw,fh),()=>photoVisit(ph),ph.name+' 공식 사진',3.6);
  label(p,ph.name,0,2.32,.048,4.65,.61,'#57304a');
  label(p,ph.date+'　·　'+ph.type,0,fh>2?1.64:1.06,.048,4.14,.28,'#442736',sans);
- for(let s of [-1,1])flower(p,s*1.68,.08,.09,.53,petalPink,1.47);
+ for(let s of [-1,1])flower(p,s*2.32,-1.36,.09,.26,petalPink,1.47);
  pool(g,x*.84,Z,3.25,4.22,0xffdfb3,.61)
  };
  photoWall(8.75,-66.9,-PI/2,photos[4],0xe3d9eb);
@@ -1305,13 +1323,13 @@ function garden(){
  // Wall of official late-2026: [PULSE] concept photo + official 1001-day short still.
  let [x,Z,a]=walls[2],p=group(g,x,1.65,Z,a);
  block(3,x,Z,.23,5.09,5.4).display=true;wallBase(p,pbr(0xc0d9bd,.8));
- let g1=group(p,-.72,0,0),im1=PIC.g7,ar1=(im1.naturalWidth||1)/(im1.naturalHeight||1)||1.07,fw1=2.15,fh1=fw1/ar1;
+ let g1=group(p,-.72,0,0),im1=PIC.g7,ar1=arOf(im1,PHOTO_AR.g7),fw1=2.15,fh1=fw1/ar1;
  bind(framed(g1,art(im1),fw1,fh1),()=>photoVisit(photos[7]),photos[7].name+' 공식 사진',3.6);
- let g2=group(p,1.48,.03,0),im2=PIC.yt1001,ar2=(im2.naturalWidth||1)/(im2.naturalHeight||1)||.56,fw2=1.0,fh2=fw2/ar2;
+ let g2=group(p,1.48,.03,0),im2=PIC.yt1001,ar2=arOf(im2,PHOTO_AR.yt1001),fw2=1.0,fh2=fw2/ar2;
  bind(framed(g2,art(im2),fw2,fh2),()=>photoVisit(photos[8]),'공식 쇼츠 〈1001💝〉',3.6);
  label(p,'RESCENE',0,2.32,.048,4.65,.61,'#38564a');
  label(p,'4th Mini Album [PULSE]　·　데뷔 1001일 공식 쇼츠 〈1001💝〉',0,1.36,.048,4.14,.28,'#2c4a3e',sans);
- for(let s of [-1,1])flower(p,s*1.68,.08,.09,.53,s<0?white:petalPink,1.47);
+ for(let s of [-1,1])flower(p,s*2.32,-1.36,.09,.26,s<0?white:petalPink,1.47);
  pool(g,x*.84,Z,3.25,4.22,0xffdfb3,.61)
  }
  let book=group(g,8.49,0,-61,-PI/2);
@@ -1323,8 +1341,8 @@ function garden(){
  box(photo,green,0,1.7,0,5.54,3.4,.27);drum(photo,green,0,3.38,0,2.77,.27).rotation.x=PI/2;
  hoop(photo,gold,0,3.38,.17,2.6,.047,false,PI);
  for(let j=0;j<15;j++){let a=j*PI/14;flower(photo,2.59*cos(a),3.38+2.59*sin(a),.21,.39+.12*cos(j*2),j%2?petalPink:white,1.37)}
- label(photo,'RESCENE',0,3.46,.18,4.39,.94,'#fff8ea');
- label(photo,'1000 Days',0,2.64,.18,3.93,.79,'#fff9ed',font,'italic');
+ label(photo,'RESCENE',0,3.46,.18,4.05,.94,'#fff8ea');
+ label(photo,'1000 Days',0,2.64,.18,3.72,.79,'#fff9ed',font,'italic');
  photoLabel=bind(label(photo,'포토존   ·   UI 숨기기',0,1.58,.19,3,.28,'#fff',sans),photoMode,'포토존 · 화면 숨기기',4.6);
  block(3,0,-77.46,5.6,.41,5.8);
  pool(g,.4,z+1,10,10,0xffefb5,.48);
@@ -1674,6 +1692,8 @@ function route(a,b){
 }
 function move(dt){
  joy.x+=(joy.tx-joy.x)*(1-Math.exp(-dt*26));joy.y+=(joy.ty-joy.y)*(1-Math.exp(-dt*26));
+ // Mobile joystick steering: pushing left/right turns the camera smoothly in the same direction.
+ if(!drag&&!hiddenUI&&!modal&&(joy.id!==null||abs(joy.x)>.06)){yaw-=clamp(joy.x,-1,1)*1.65*dt;yawT=yaw;yawVel=0}
  let x=+keys.has('KeyD')+keys.has('ArrowRight')-keys.has('KeyA')-keys.has('ArrowLeft')+joy.x;
  let z=+keys.has('KeyS')+keys.has('ArrowDown')-keys.has('KeyW')-keys.has('ArrowUp')+joy.y;
  let p=avatar.position,im=Math.hypot(x,z);if(im>1){x/=im;z/=im;im=1}
@@ -1681,7 +1701,8 @@ function move(dt){
  let desX=0,desZ=0;
  if(im>.05){
   gesture='';path=[];stand();ring.visible=false;
-  desX=(x*cos(yaw)+z*sin(yaw))*maxSpeed;desZ=(z*cos(yaw)-x*sin(yaw))*maxSpeed
+  const fx=-sin(yaw),fz=-cos(yaw),rx=cos(yaw),rz=-sin(yaw);
+  desX=(rx*x+fx*(-z))*maxSpeed;desZ=(rz*x+fz*(-z))*maxSpeed
  }else if(path.length){
   let target=path[0],dx=target.x-p.x,dz=target.z-p.z,dist=Math.hypot(dx,dz);
   if(dist<.15){path.shift();ring.visible=!!path.length;if(!path.length)spawnRipple(p.x,p.z,.6);if(path.length){target=path[0];dx=target.x-p.x;dz=target.z-p.z;dist=Math.hypot(dx,dz)}}
@@ -1834,6 +1855,7 @@ stick.onpointerdown=e=>{if(joy.id!==null||modal)return;joy.id=e.pointerId;stick.
 stick.onpointermove=stickMove;
 stick.onpointerup=stick.onlostpointercapture=stick.onpointercancel=e=>{if(e.pointerId===joy.id){joy.tx=joy.ty=0;joy.id=null;$('knob').style.transform=''}};
 surface.onpointerdown=e=>{
+ if(document.pointerLockElement===surface){if(e.button===0&&!modal)tap(innerWidth/2,innerHeight/2);return}
  if(!started||modal||drag||e.button!==0)return;
  if(e.pointerType!=='mouse')hovered=null;
  surface.setPointerCapture(e.pointerId);yawVel=pitchVel=0;
@@ -1849,7 +1871,7 @@ surface.onpointermove=e=>{
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
  if(Math.hypot(dx,dy)>7)drag.moved=true;
  if(drag.moved){
-  const ty=drag.yaw-dx*.0025,tp=clamp(drag.pitch-dy*.0025,-65*PI/180,65*PI/180),now=performance.now(),dtm=max(.008,(now-drag.t)/1000);
+  const ty=drag.yaw-dx*.0025,tp=clamp(drag.pitch+dy*.0025,-65*PI/180,65*PI/180),now=performance.now(),dtm=max(.008,(now-drag.t)/1000);
   yawVel=lerp(yawVel,clamp((ty-drag.py)/dtm,-5,5),.5);pitchVel=lerp(pitchVel,clamp((tp-drag.pp)/dtm,-5,5),.5);
   drag.t=now;drag.py=ty;drag.pp=tp;yawT=ty;pitchT=tp;surface.style.cursor='grabbing'
  }
@@ -1863,9 +1885,9 @@ surface.onpointerup=e=>{
 };
 surface.onpointercancel=surface.onlostpointercapture=e=>{if(e.pointerId===drag?.id){drag=null;yawVel=pitchVel=0}};
 surface.onpointerleave=()=>{if(!drag)hovered=null};
-surface.addEventListener('wheel',e=>{if(modal||!started)return;e.preventDefault();zoom=clamp(zoom+e.deltaY*.003,1.24,6.35)},{passive:false});
+surface.addEventListener('wheel',e=>{if(modal||!started)return;e.preventDefault();zoom=clamp(zoom-e.deltaY*.003,1.24,6.35)},{passive:false});
 window.addEventListener('keydown',e=>{
- if(e.code==='Escape'){if(modal)closeModal();else if(hiddenUI)photoMode();else if(seat)stand();else cancelInput();return}
+ if(e.code==='Escape'){if(document.pointerLockElement){document.exitPointerLock();return}if(modal)closeModal();else if(hiddenUI)photoMode();else if(seat)stand();else cancelInput();return}
  if(modal){
  if(e.code==='Tab'){
  let list=[...$('dialog').querySelectorAll('button,textarea,a')],a=list[0],b=list[list.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}
@@ -1874,6 +1896,7 @@ window.addEventListener('keydown',e=>{
  }
  if(!started)return;
  if(e.code==='KeyP'&&!e.repeat){photoMode();return}
+ if(e.code==='KeyF'&&!e.repeat&&!hiddenUI){fpsToggle();return}
  if(e.code==='Enter'&&hiddenUI){capturePhoto();return}
  if(e.code==='KeyH'&&!e.repeat&&!hiddenUI){act('heart');return}
  if(e.code==='KeyJ'&&!e.repeat&&!hiddenUI){act('jump');return}
@@ -1881,6 +1904,32 @@ window.addEventListener('keydown',e=>{
  if(['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code)){keys.add(e.code);e.preventDefault()}
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',cancelInput);
+// FPS-style look: pointer lock (toggle button / F key / double-click on the 3D view). Normal click-to-open stays intact.
+const fpsBtn=$('fps');
+function fpsToggle(){
+ if(document.pointerLockElement===surface){document.exitPointerLock();return}
+ if(!started){toast('관람을 시작한 뒤에 시점 고정을 켤 수 있어요.');return}
+ if(!surface.requestPointerLock){toast('이 브라우저에서는 시점 고정을 쓸 수 없어요.');return}
+ try{const r=surface.requestPointerLock();if(r&&r.catch)r.catch(()=>toast('시점 고정을 켜지 못했어요.'))}catch(err){toast('시점 고정을 켜지 못했어요.')}
+}
+if(fpsBtn)fpsBtn.onclick=e=>{e.stopPropagation();fpsToggle()};
+document.addEventListener('pointerlockchange',()=>{
+ const on=document.pointerLockElement===surface;
+ if(fpsBtn)fpsBtn.classList.toggle('on',on);document.body.classList.toggle('fps-on',on);
+ if(on){cancelInput();toast('시점 고정 · 마우스로 둘러보고 WASD로 이동 · Esc 해제')}
+ else{yawVel=pitchVel=0;surface.style.cursor='grab'}
+});
+document.addEventListener('mousemove',e=>{
+ if(document.pointerLockElement!==surface||modal)return;
+ const mx=e.movementX||0,my=e.movementY||0;if(!mx&&!my)return;
+ yawT-=mx*.0023;pitchT=clamp(pitchT+my*.0023,-65*PI/180,65*PI/180);
+});
+surface.addEventListener('dblclick',e=>{
+ if(!started||modal||hiddenUI)return;
+ if(document.pointerLockElement===surface)return;
+ if(rayAt(e.clientX,e.clientY))return;
+ fpsToggle();
+});
 function mapDraw(){
  if(coarse||hiddenUI)return;
  let c=$('plan').getContext('2d'),scale=4.6,cx=94,p=avatar.position,Y=z=>112+(z-(bounds[room]+bounds[room+1])/2)*scale;
